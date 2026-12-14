@@ -49,7 +49,8 @@ Propose the `CLAUDE.md` diff to the owner as one diff. Check with C2. Optional, 
 
 1. **The package.** Add `<Product>Core/` as in `R`'s `stencils/MyAppCore/`, renamed for the lane's product: `Package.swift`, `Sources/<Product>Core/`, `Tests/<Product>CoreTests/` with at least one Swift Testing test. The app target depends on its library product through the Xcode project (`R`'s `stencils/MyApp.xcodeproj/project.pbxproj` shows the package reference and the product dependency).
 2. **The commands.** Add `R`'s `unit` and `unit-one` targets to the `Makefile`, with their seam variables, and the package's folders to `.swiftlint.yml` `included:` and the format paths. Add the two command lines to `CLAUDE.md` Development Commands.
-3. **The move of existing logic is work for the lane, not for this playbook.** This step creates the package and the tier; which models, parsers and rules move into it, and when, is the owner's plan. List the candidates as backlog entries if the owner wants them.
+3. **The build settings.** Add `R`'s `ONLY_ACTIVE_ARCH[config=Debug] = YES` line, with its comment, to the lane's `Build Configs/Project-Base.xcconfig`: without it a Debug build is universal while the package builds for the active architecture only, and the build fails with `Unable to resolve module dependency: '<Product>Core'` once the app imports the package. Add `.build/` to `.gitignore`, so the package's build folder is never committed.
+4. **The move of existing logic is work for the lane, not for this playbook.** This step creates the package and the tier; which models, parsers and rules move into it, and when, is the owner's plan. List the candidates as backlog entries if the owner wants them.
 
 Check with C3.
 
@@ -109,7 +110,7 @@ L=$(grep -cE '^@docs/process-[a-z0-9-]+\.md[[:space:]]*$' "$C"); echo "live impo
 exit $N
 ```
 
-**C3 -- the logic tier.** Expect `package: ok`, `make unit: ok`, `make unit-one: ok`.
+**C3 -- the logic tier.** Expect `package: ok`, `make unit: ok`, `make unit-one: ok`, `debug arch: ok`, `gitignore .build: ok`.
 
 ```bash
 T="${T:-.}"; N=0
@@ -118,6 +119,9 @@ if [ -n "$pkg" ]; then echo "package: ok ($pkg)"; else echo "package: absent"; N
 for t in unit unit-one; do
   if grep -qE "^$t:" "$T/Makefile"; then echo "make $t: ok"; else echo "make $t: absent"; N=$((N+1)); fi
 done
+xc=$(ls "$T"/*/"Build Configs"/Project-Base.xcconfig 2>/dev/null | head -n 1)
+if [ -n "$xc" ] && grep -qE '^ONLY_ACTIVE_ARCH\[config=Debug\][[:space:]]*=[[:space:]]*YES' "$xc"; then echo "debug arch: ok"; else echo "debug arch: absent (${xc:-no Project-Base.xcconfig})"; N=$((N+1)); fi
+if grep -qE '^/?\.build/?$' "$T/.gitignore" 2>/dev/null; then echo "gitignore .build: ok"; else echo "gitignore .build: absent"; N=$((N+1)); fi
 exit $N
 ```
 
