@@ -3,6 +3,7 @@
 **Date:** 2026-07-25
 **Status:** Accepted
 **Class:** System (portable across Swift / macOS app projects)
+**Amended:** 2026-12-14 (said-swift 0.3.0: the logic tier `make unit`, rule 1a)
 
 > This ADR decides **when** each gate runs and **why** the tiers are shaped this way. The `verify:` command for each rule lives in [`../qa/feature-qa-checklist.md`](../qa/feature-qa-checklist.md); the executable command lives in the `Makefile`. Three layers, one owner each: **ADR = why and when · checklist = what · Makefile = how.**
 
@@ -24,13 +25,14 @@ There is a second, subtler failure. A project typically runs **two** tools over 
 
 ## Decision
 
-**Gates are tiered by cost, and each tier is bound to the moment its cost is acceptable. `make pre-commit` is seconds and runs on commit; `make ci` is minutes and runs on push; `make validate` acts on a built bundle and runs at release. Both git hooks are wired, so the fast tier never becomes the only tier.**
+**Gates are tiered by cost, and each tier is bound to the moment its cost is acceptable. `make unit` is the logic package's tests in seconds and runs in the inner loop; `make pre-commit` is seconds and runs on commit; `make ci` is minutes and runs on push; `make validate` acts on a built bundle and runs at release. Both git hooks are wired, so the fast tier never becomes the only tier.**
 
 ### The ladder
 
 | Tier | Trigger | Budget | Contains | Gates |
 |---|---|---|---|---|
 | **Editor** | on save | instant | `make format` | *(no gate — this is what makes the next tier a non-event)* |
+| **`make unit`** | inner loop, by hand or by an agent | seconds | the `<Product>Core` package's tests (`swift test`), the AppKit-import check; `make unit-one T=<name>` re-runs one test | `R-GATE-TEST` (logic tier) |
 | **`make pre-commit`** | git `pre-commit` hook | seconds | format-check, lint | `R-GATE-FORMAT`, `R-GATE-LINT` |
 | **`make ci`** | git `pre-push` hook + CI | minutes | + build, test | `R-GATE-BUILD`, `R-GATE-TEST` |
 | **`make validate`** | release | needs a signed bundle | signature, Gatekeeper, staple, entitlements, hardening | `R-GATE-SIGN`, `R-GATE-HARDENING` |
@@ -42,6 +44,9 @@ There is a second, subtler failure. A project typically runs **two** tools over 
 
 1. **Tier by cost, and name the tier for when it runs.**
    `pre-commit` / `ci` / `validate` — two venues and one object. Do not introduce `check` / `verify` / `validate` as three separate targets; they are synonyms and no one will remember which is which.
+
+1a. **Tests are tiered by target, not only gates by tool.**
+   The logic tier (`<Product>Core/`, ADR-SWIFT-S01 rule 10) runs without the app host, in seconds; `make test` runs every target through `xcodebuild test` and starts the app as the test host. A behaviour that can be said without a window is tested in the logic tier, so its red fails on its assertion at once and one test is re-run by name. A full `xcodebuild test` for every red costs minutes; on an app grown without this tier the gate took 23 to 114 minutes for about 70 seconds of tests.
 
 2. **The editor tier is not optional, even though it has no gate.**
    Format-on-save is what makes `R-GATE-FORMAT` a non-event. Without it the hook rewrites files underneath the developer mid-commit, which is exactly the experience that gets hooks uninstalled.

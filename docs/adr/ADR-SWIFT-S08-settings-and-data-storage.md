@@ -3,6 +3,7 @@
 **Date:** 2026-07-25
 **Status:** Accepted
 **Class:** System (portable across Swift / macOS app projects)
+**Amended:** 2026-12-14 (said-swift 0.3.0: rule 11, isolation of automated runs)
 
 ## Problem
 
@@ -58,6 +59,9 @@ If the user edits it by hand, it is user configuration. If only the app writes i
 
 10. **"Reset to defaults" is explicit about scope.**
     Two stores means two operations — remove the defaults domain *and* the configuration directory. UI that implies one wipe covers both is a support burden. The same applies to uninstall documentation.
+
+11. **An automated run never touches the user's store or defaults.**
+    A test, a tool or an agent that launches the app sets `<PRODUCT>_DATA` to a fresh absolute temp folder. With it set, the app resolves its data root to that folder and its defaults to a separate suite derived from the bundle id (`<bundle id>.automated`), never `UserDefaults.standard` or the real Application Support folder. A relative path is ignored and the normal locations apply. The resolver is pure logic in `<Product>Core/` and its cases are tested there (`make unit`). Evidence: automated runs of an app without this rule rewrote the user's real preference plist twice.
 
 ## Sandbox note
 

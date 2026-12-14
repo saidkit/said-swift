@@ -10,20 +10,21 @@ A **documentation-and-gates spine, not a code scaffold** — it ships no `.xcode
 - **`CLAUDE.md`** — AI development guide (entry point for Claude Code)
 - **`conventions.md`** — Swift/macOS code patterns, copyable
 - **`idea.md` / `vision.md`** — project context stubs
-- **`adr/ADR-SWIFT-S01..S09`** - STARTER ADRs, provided by the starter:
+- **`adr/ADR-SWIFT-S01..S11`** - STARTER ADRs, provided by the starter:
 
   | ADR | Decides |
   |---|---|
-  | S01 | Repository structure — `App/` composes, `Features/` implement, `Core/` wraps frameworks; **all build settings in xcconfig** |
-  | S02 | Stack — Swift 6 strict concurrency; **AppKit shell hosting SwiftUI content**; four-point dependency bar |
+  | S01 | Repository structure: `App/` composes, `Features/` implement, `Core/` wraps frameworks; **logic in the `<Product>Core` package, free of AppKit**; all build settings in xcconfig; **the process is a file `CLAUDE.md` imports** |
+  | S02 | Stack: Swift 6 strict concurrency; **AppKit shell hosting SwiftUI content**; four-point dependency bar |
   | S03 | Feature anatomy organized around the **`@MainActor` boundary** |
-  | S04 | System frameworks behind protocols; **exactly one file imports each framework** |
+  | S04 | Versions and upgrades: the `SAID.starter` stamp, `CHANGELOG.md`, **upgrade playbooks in `upgrade/`** |
   | S05 | `AppDelegate` → `AppEnvironment` composition root; per-feature `Deps`; no I/O singletons |
-  | S06 | xcconfig layering, `make` facade, notarize → **staple**, derived versioning, one-way doors |
+  | S06 | System frameworks behind protocols; **exactly one file imports each framework** |
   | S07 | Actor isolation; **every legacy callback hops on its first line**; no `DispatchQueue.main.sync` |
-  | S08 | Three stores split by "does the user open it in a text editor?" |
-  | S09 | Typed per-seam errors; **expected vs unexpected**; `os.Logger`; permission failures get a route |
-  | S10 | Quality gates **tiered by feedback cost**; both git hooks wired; one owner per concern, asserted |
+  | S08 | Three stores split by "does the user open it in a text editor?"; **automated runs never touch the user's store** |
+  | S09 | Typed per-seam errors; **expected vs unexpected**; `os.Logger`; permission failures get a route; **a declared signal channel** |
+  | S10 | xcconfig layering, `make` facade, notarize → **staple**, derived versioning, one-way doors |
+  | S11 | Quality gates **tiered by feedback cost**; the logic tier `make unit`; both git hooks wired; one owner per concern, asserted |
 
 - **`features/`, `qa/`, `ux/`** — feature-spec + append-only task-log stencils, `R-GATE-*` definitions, and a per-surface macOS UX checklist (window / settings / menubar / list / form / alert / permission)
 
@@ -52,6 +53,7 @@ A **documentation-and-gates spine, not a code scaffold** — it ships no `.xcode
 ```bash
 make doctor         # what can run, hooks installed, lint scope agreement
 make pre-commit     # FAST tier (seconds) — format-check + lint         → pre-commit hook
+make unit           # LOGIC tier (seconds) — the <Product>Core package's tests, no app host
 make ci             # FULL tier (minutes) — + build + test              → pre-push hook, CI
 make validate       # RELEASE tier — signature, Gatekeeper, staple, entitlements + hardening
 make tooling-check  # assert swift-format and SwiftLint agree
@@ -69,7 +71,7 @@ Gate definitions live in [`docs/qa/feature-qa-checklist.md`](docs/qa/feature-qa-
 
 ## Workflow
 
-Feature work runs the SAID phases over this spine — scope → architect → implement → verify → debrief — via the `said:` plugin. See the **SAID workflow** section of [`CLAUDE.md`](CLAUDE.md).
+The development process is a file `CLAUDE.md` imports from its `## Process` section (ADR-SWIFT-S01). The starter ships SAID, [`docs/process-said.md`](docs/process-said.md): feature work runs the SAID phases over this spine — scope → architect → implement → verify → debrief — via the `said:` plugin. To run another process, write `docs/process-<id>.md` and point the import at it; to run none, comment the import out.
 
 ## After cloning
 
@@ -78,7 +80,7 @@ Feature work runs the SAID phases over this spine — scope → architect → im
 3. Create the Xcode project with the ADR-SWIFT-S01 layout, and put every build setting in `Build Configs/*.xcconfig` from the first commit — retrofitting settings out of `project.pbxproj` later is miserable.
 4. Copy `stencils/Build Configs/Project-Base.xcconfig` into `<APP_SOURCES>/Build Configs/` and settle `MACOSX_DEPLOYMENT_TARGET` — `@Observable` needs macOS 14+, and swapping the observation mechanism across a built UI is expensive (`conventions.md`).
 5. `brew bundle` then `make install-hooks`, and run `make doctor` to confirm.
-6. Fill in `docs/idea.md`, `docs/vision.md`, and the **project-specific section** at the bottom of `CLAUDE.md`.
+6. Fill in `docs/idea.md`, `docs/vision.md`, and the **project-specific section** at the bottom of `CLAUDE.md`, with its `## Hard constraints`.
 7. Read `CLAUDE.md`, then `docs/adr/README.md` for the decision landscape.
 
 ## Divergence

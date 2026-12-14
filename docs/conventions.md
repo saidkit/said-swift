@@ -41,6 +41,9 @@ Full rationale: [ADR-SWIFT-S02](adr/ADR-SWIFT-S02-app-stack.md).
 ## Project structure
 
 ```
+<Product>Core/           # LOGIC PACKAGE: no AppKit/SwiftUI/Cocoa; models, parsing, rules (ADR-SWIFT-S01 rule 10)
+├── Sources/<Product>Core/
+└── Tests/<Product>CoreTests/
 <Product>/
 ├── App/                 # AppDelegate + AppEnvironment — the composition root
 ├── Features/<Name>/     # feature modules (ADR-SWIFT-S03)
@@ -51,7 +54,7 @@ Full rationale: [ADR-SWIFT-S02](adr/ADR-SWIFT-S02-app-stack.md).
 └── Build Configs/       # *.xcconfig — ALL build settings
 ```
 
-Canonical structure: [ADR-SWIFT-S01](adr/ADR-SWIFT-S01-repository-structure.md). Feature anatomy: [ADR-SWIFT-S03](adr/ADR-SWIFT-S03-feature-structure.md).
+Logic that needs no window goes to `<Product>Core/` first; the app target holds views, AppKit-bound view models, `Core/<Service>/` seams and the composition root. Canonical structure: [ADR-SWIFT-S01](adr/ADR-SWIFT-S01-repository-structure.md). Feature anatomy: [ADR-SWIFT-S03](adr/ADR-SWIFT-S03-feature-structure.md).
 
 ### Feature anatomy
 
@@ -399,7 +402,20 @@ Applies equally to magic strings — defaults keys, notification names, URL sche
 
 ## Testing
 
-Swift Testing (`import Testing`) for new tests, mirroring the source tree under `<Product>Tests/`. Test the layer that has no UI: feature `Services/`, `Core/` logic, and contract translation.
+Swift Testing (`import Testing`) for new tests, mirroring the source tree. Test the layer that has no UI: feature `Services/`, `Core/` logic, and contract translation.
+
+### Where a test goes (the tiers)
+- **Logic tier, `<Product>Core/Tests/`:** every behaviour that can be said without a window. `make unit` runs it in seconds without the app host; `make unit-one T=<name>` re-runs one test.
+- **App tier, `<Product>Tests/`:** what needs the app target (composition, AppKit-bound view models, service contracts wired to the app). `make test`, through `xcodebuild test`, starts the app as the test host.
+- **UI tier, `<Product>UITests/`:** a launched app, only for what a lower tier cannot say. Every launch sets `<PRODUCT>_DATA` to a fresh absolute temp folder (ADR-SWIFT-S08 rule 11).
+
+A test goes in the lowest tier that can say it. A test at a higher tier than it needs is a defect in review.
+
+### Rules for writing a test
+- **It fails first, on its assertion.** Run a new test before the code that makes it pass and see it fail on the `#expect` line, not on a compile error or a crash. A test never seen red proves nothing. (Whether that red is a separate commit is the process's rule, `docs/process-<id>.md`.)
+- **Signals, not sleeps.** A test waits on the thing it needs (a callback, an `await`, a declared signal, ADR-SWIFT-S09 rule 7a), never on `Task.sleep` or a fixed delay. A wait that must time out states its limit with `.timeLimit`.
+- **Never widen to go green.** A failing test is not fixed by a wider tolerance, a longer timeout, a re-recorded golden or a skipped check. The product changes, or the test was wrong and the reason is written down.
+- **File I/O in a test** goes to a fresh `FileManager.default.temporaryDirectory` subfolder, removed at the end. A test never reads or writes the user's real folders or defaults.
 
 ```swift
 import Testing

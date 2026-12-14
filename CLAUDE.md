@@ -2,11 +2,11 @@
 
 ## Lane
 
-A **lane** is a tree that owns a full SAID cycle: its own feature specs, task log, working dir and ADRs. A lane is **not a mount**: a project may build into several mounts and remain one lane. This project is one lane and single-app (no app segment in the task id); `scripts/` and `stencils/` are tooling, not lane code. Single-lane work is `said!`; `flow!` is for a feature spanning **two or more task logs**, which this project does not have.
+A **lane** is a tree that owns a full SAID cycle: its own feature specs, task log, working dir and ADRs. A lane is **not a mount**: a project may build into several mounts and remain one lane. This project is one lane and single-app (no app segment in the task id); `scripts/` and `stencils/` are tooling, not lane code.
 
 - SAID.lane:         said-swift
 - SAID.version:      said@0.26.0
-- SAID.starter:      said-swift@0.2.0
+- SAID.starter:      said-swift@0.3.0
 - SAID.docs-root:    docs/
 - SAID.mounts:       [<Product>/]
 - SAID.feature-spec: docs/features/<id>.md
@@ -43,8 +43,6 @@ Start with **this file only**. Then load deeper context by task — see **Implem
 | Error handling, logging, alerts | `docs/adr/ADR-SWIFT-S09-error-handling-and-logging.md` |
 | Coding conventions (how-to, code patterns) | `docs/conventions.md` |
 | Architecture overview | `docs/vision.md` |
-| Feature spec template | `docs/features/template.md` |
-| Editing a specific feature | `docs/features/<FEAT>-<NN>.md` |
 | Surface UX shape | `docs/ux/README.md` |
 | Surface UX review gate | `docs/qa/feature-ux-checklist.md` |
 | Quality-gate definitions (`R-GATE-*`) | `docs/qa/feature-qa-checklist.md` |
@@ -58,8 +56,6 @@ Start with **this file only**. Then load deeper context by task — see **Implem
 
 **2. Add by task type:**
 - Code review / understanding → `docs/conventions.md`
-- Feature development → `docs/conventions.md` + `docs/features/<FEAT>-<NN>.md`
-- New feature → `docs/conventions.md` + `ADR-SWIFT-S03` + `docs/features/template.md`
 - Touching a framework → `ADR-SWIFT-S06` + `ADR-SWIFT-S07`
 - Build / signing / release → `ADR-SWIFT-S10` + `docs/qa/feature-qa-checklist.md`
 - Adding or moving a quality gate → `ADR-SWIFT-S11`
@@ -77,10 +73,11 @@ docs/
 ├── idea.md                       # Product context (why)
 ├── vision.md                     # Technical architecture (what)
 ├── conventions.md                # Code patterns (how)
+├── process-said.md               # the process this repo runs, imported by CLAUDE.md § Process
 ├── adr/
 │   ├── ADR-SWIFT-S0x-topic.md    # STARTER ADRs - the portable said-swift spine
 │   └── ADR-SWIFT-00x-topic.md    # Project ADRs — this product (none ship with the template)
-├── features/
+├── features/                     # SAID process: specs, task logs, templates (docs/process-said.md)
 │   ├── README.md                 # Feature structure reference
 │   ├── template.md               # Feature spec stencil
 │   ├── template-tasks.md         # Task log stencil + authoring discipline
@@ -89,14 +86,13 @@ docs/
 │   ├── feature-qa-checklist.md   # R-GATE-* definitions (the only place verify: lives)
 │   └── feature-ux-checklist.md   # per-surface UX gate
 ├── ux/                           # UX shape specs (shell / menubar / settings / lists / errors)
-└── working/<feature-id>/         # operator workspace — never cited from a task body
+└── working/<id>/                  # the process's working folder (SAID: per feature) — never cited from a task body
 ```
 
 ## Navigation Map
 
 | Type | Location | Load When |
 |---|---|---|
-| Feature specs | `docs/features/<FEAT>-<NN>.md` | working on that feature |
 | Composition root | `<Product>/App/` | wiring a dependency, launch sequencing |
 | Feature modules | `<Product>/Features/<Name>/` | building a feature |
 | Framework seams | `<Product>/Core/<Service>/` | touching a system framework |
@@ -111,6 +107,8 @@ Run from the repo root through `make` (the command facade → `scripts/` + `xcod
 
 ```bash
 make doctor         # what can run, hooks installed, lint scope agreement
+make unit           # LOGIC tier (seconds) — the <Product>Core package's tests, no app host
+make unit-one T=<name>  # one test by name — re-run a red
 make pre-commit     # FAST tier (seconds) — format-check + lint
 make ci             # FULL tier (minutes) — + build + test   ← run at task close
 make validate       # RELEASE tier — R-GATE-SIGN + R-GATE-HARDENING (needs a built bundle)
@@ -127,28 +125,6 @@ pre-commit hook that builds gets bypassed, and a bypassed gate is worse than non
 
 Never inline a raw `xcodebuild` invocation into a doc, a task entry, or CI — add a `Makefile` target instead (ADR-SWIFT-S10).
 
-## Workflow Process
-1. **Analyze** — understand the task (load minimal context)
-2. **Plan** — propose implementation (add relevant context)
-3. **Wait** — get approval before coding
-4. **Implement** — follow `docs/conventions.md`
-5. **Test** — `make ci`; run the app for UI-affecting change
-6. **Update** — update the feature / task log
-7. **Commit** — save to branch (only when asked)
-
-## SAID workflow — the `said:` plugin
-This template is the **context spine** (`docs/conventions.md`, `docs/adr/`, `docs/features/`, `docs/working/`); the **`said:` plugin** drives the phases *over* that spine. Each command reads/writes a specific part of the context — invoke the phase you're in.
-
-- **Triage** (find where a bug/behavior lives) → `/said:triage`
-- **Phase 1 — Scope** → `/said:scope-refine` (from a handoff / current branch) or `/said:scope-grill` (ideate a thin idea) → writes `docs/working/<feature>/scope.md`
-- **Phase 1.5 — Spec TOC** → `/said:uxtoc` (descriptive outline of a spec, for fast iteration)
-- **Phase 2 — Architect** → `/said:architect` (`scope.md` → `docs/features/<FEAT>-<NN>.md` + `<FEAT>-<NN>.tasks.md`); `/said:add-task` to append a task discovered mid-flight
-- **Phase 3 — Implement** → `/said:impl` (drive a task `Todo → Done` under TDD); `/said:review-ux` (per-surface UX gate for UI work)
-- **Phase 3.5 — Verify** → `/said:review-qa` (quality gates + `### Fix` integrity) then `/said:accept` (acceptance-criteria contract)
-- **Phase 4 — Debrief** → `/said:debrief` (feature retro; backport lessons into `docs/adr/` + `docs/conventions.md`)
-
-The **Workflow Process** above is the lightweight per-change loop; the `said:` phases are the full feature lifecycle. Both land in the same spine.
-
 ## Core Principles
 - **Context Efficiency** — load only what you need
 - **KISS** — simple solutions over complex
@@ -161,22 +137,10 @@ The **Workflow Process** above is the lightweight per-change loop; the `said:` p
 - **Context Management**: start with this guide only, add incrementally
 - **File Loading**: only load files you're actively editing
 - **Quality Gates**: always run `make ci` before marking complete; if a gate cannot run, say which and why — never claim a pass that didn't happen
-- **Commit Policy**: NEVER commit without explicit user request
 - **Read First**: always read files before editing them
 - **Build settings**: `.xcconfig` only, never the Xcode target editor
 - **Diagrams**: use Mermaid or nested outlines — NEVER ASCII art / pseudographics
 - **Markdown**: one line per paragraph; bullets one line each; no hard-wrap; prefer lists over tables — use tables only when necessary
-
-## Task Log Rules (`<FEAT>-<NN>.tasks.md`)
-**CRITICAL: Task logs are append-only historical records.** Authoring discipline + close-of-task review live in `docs/features/template-tasks.md` — canonical source. Read it before writing or closing any task entry.
-
-Critical rules (full set in template-tasks.md):
-- **NEVER overwrite or strip detail** from existing entries
-- **New tasks get new IDs** appended at the end (no mid-task amendments)
-- **`### Fix` = one verification line** + optional one-liners (spec edits) — never `**Files added:**` blocks; files are derivable from `git log --name-only`
-- **When updating status**: change only the `Status:` line; add/update `### Fix`, optionally `### Deviations` and `### Gotchas`
-- **When adding new tasks**: append new `## <FEAT>-<NN>` sections at the end. Never reorganize or renumber existing tasks.
-- **Fix sections**: document what was actually done, including deviations, bugs found, and outcomes. This is the implementation record.
 
 ## Documentation Rules
 IMPORTANT: NEVER use ASCII/Unicode box-drawing characters for diagrams.
@@ -190,7 +154,6 @@ Before marking complete:
 - [ ] `make validate` — R-GATE-SIGN + R-GATE-HARDENING (signing / entitlements / release tasks only)
 - [ ] `make tooling-check` — R-GATE-TOOLING (only if a lint/format config or tool version changed)
 - [ ] New dependency or entitlement justified — R-GATE-DEPS
-- [ ] Feature / task log updated
 
 **`make ci` is the task-close bundle**, not `make pre-commit` — the latter is the fast inner-loop
 subset. Rule definitions and tiers: `docs/qa/feature-qa-checklist.md`. Tiering rationale:
@@ -221,9 +184,16 @@ subset. Rule definitions and tiers: `docs/qa/feature-qa-checklist.md`. Tiering r
 - **R-SWIFT-16** — **Write `@MainActor` and `nonisolated` explicitly** — never rely on the absence of an annotation; default isolation is a build setting → docs/adr/ADR-SWIFT-S07-concurrency-and-main-thread.md
 - **R-SWIFT-17** — **Bundle ID and `CFBundleVersion` are one-way doors** — TCC grants and update floors are keyed to them → docs/adr/ADR-SWIFT-S10-build-signing-distribution.md
 
+## Process
+This repo runs **said**. Its process (how work is planned, built, checked and closed) is in the imported file below. To change the process, write `docs/process-<id>.md` and import it instead; to switch the process off, comment out the import (`ADR-SWIFT-S01` § The process is a file the instructions import).
+@docs/process-said.md
+
 <!-- ============================================================================
      PROJECT-SPECIFIC SECTION — intentionally empty in the said-swift starter.
      A consuming app appends its product overview, repository topology, platform
      integrations, signing identity, and open questions here
      (Model A: one file = template + project section).
      ============================================================================ -->
+
+## Hard constraints
+<!-- The operator's standing directives for this project, one line each (for example "every app launch from a test or tool sets MYAPP_DATA to a fresh temp dir"). They bind every session, agent and process; a broken one is a P0 in any review. Empty until the operator gives one. -->

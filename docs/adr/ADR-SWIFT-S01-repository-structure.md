@@ -3,6 +3,7 @@
 **Date:** 2026-07-25
 **Status:** Accepted
 **Class:** System (portable across Swift / macOS app projects)
+**Amended:** 2026-12-14 (said-swift 0.3.0: the logic package `<Product>Core/`, rule 10; the process imported by `CLAUDE.md`)
 
 ## Problem
 
@@ -16,13 +17,16 @@ An Xcode-built macOS app needs a predictable internal organization so features l
 
 ## Decision
 
-**A single app target with a conventional source layout. `AppDelegate` composes; features implement. All build settings live in `.xcconfig` files. System frameworks and external systems sit behind service protocols in `Core/`.**
+**A single app target plus one logic package, with a conventional source layout. `AppDelegate` composes; features implement; logic that needs no window lives in `<Product>Core/`, which the compiler keeps free of AppKit. All build settings live in `.xcconfig` files. System frameworks and external systems sit behind service protocols in `Core/`.**
 
 ### Canonical layout
 
 ```
 project/
 ├── docs/                              # the SAID spine (this directory)
+├── <Product>Core/                     # LOGIC PACKAGE (SwiftPM): no AppKit, no SwiftUI — rule 10
+│   ├── Sources/<Product>Core/
+│   └── Tests/<Product>CoreTests/      # Swift Testing; `make unit`, seconds, no app host
 ├── <Product>/                         # app target sources — ours
 │   ├── App/                           # lifecycle + composition root (S05)
 │   │   ├── AppDelegate.swift          # thin: builds the environment, hands off
@@ -75,6 +79,9 @@ project/
    expensive to diagnose. The explicit form is also the only one that states activation policy
    plainly, which an agent or menu-bar app must control anyway.
 
+10. **Logic that needs no window lives in `<Product>Core/`, a local Swift package.**
+   The app target depends on its library product; the package never imports AppKit, SwiftUI or Cocoa, and `make unit` fails if it does. Its tests run with `swift test` in seconds, without the app host, so a red fails on its assertion at once and a reviewer can re-run one test by name (`make unit-one T=<name>`, ADR-SWIFT-S11). Models, parsing, rules, formatting and pure decisions belong here; views, view models bound to AppKit and `Core/<Service>/` seams stay in the app target. Evidence: an app grown on the single-module layout imported AppKit and a media stack into its model and spent about 160 carve-out commits in nine days to undo it.
+
 ### Dependency direction
 
 ```
@@ -86,12 +93,36 @@ Lower layers never import upward. **Features never reach into another feature's 
 
 ### When the single-module boundary is not enough
 
-Swift's `internal` is module-wide, so nothing prevents a view from calling another feature's service. Two escalations, in order:
+Swift's `internal` is module-wide, so nothing prevents a view from calling another feature's service. The logic package of rule 10 is the one boundary the starter enforces from day one. Beyond it, two escalations, in order:
 
 1. **Convention + review** (default). Cheap, sufficient for a single-team app.
-2. **Local SPM package per boundary.** Move `Core/<Service>/` or a feature into `Packages/<Name>/` and depend on it from the app target. Now `public` is a real contract and the compiler enforces it. Do this when a boundary has been violated twice, not preemptively — it costs build-graph complexity and slows incremental builds.
+2. **Another local SPM package per boundary.** Move `Core/<Service>/` or a feature into `Packages/<Name>/` and depend on it from the app target. Now `public` is a real contract and the compiler enforces it. Do this when a boundary has been violated twice, not preemptively — it costs build-graph complexity and slows incremental builds.
 
-Do **not** reach for a multi-module split as the starting layout. Most macOS apps never need it.
+Do **not** reach for a multi-module split beyond the logic package as the starting layout. Most macOS apps never need it.
+
+## The process is a file the instructions import
+
+The repo's development process (how work is planned, built, checked and closed) is not written into `CLAUDE.md`. It lives in one file, `docs/process-<id>.md`, which `CLAUDE.md` imports from its `## Process` section. The starter ships `docs/process-said.md` and imports it.
+
+- **The section.** `## Process` names the process in words and holds at most one live import line, `@docs/process-<id>.md`. It sits after `## Earned rules`.
+- **Switching it off.** The import is put in an HTML comment, `<!-- @docs/process-<id>.md -->`; Claude Code does not expand an import inside one. That is a checked fact, not a documented one, so the starter's `upgrade/import-off-check.sh` is run before each release. If the comment ever expands, the import goes in a code span instead (`` `@docs/process-<id>.md` ``), which is documented as not expanded.
+- **Changing it.** Write `docs/process-<other>.md`, then point the import line at it and change the section's first line. The old file may stay in the repo, not imported.
+- **What a process file holds:**
+  - the process id and the skills or agents that run it;
+  - where the plan lives;
+  - the unit of work and its templates;
+  - the path of a unit;
+  - who commits, when, and where;
+  - what waits for the operator;
+  - what closes a unit;
+  - its own rules, labelled;
+  - the precedence: Hard constraints, then earned rules, then the process's rules and the QA contract, then conventions and rule files, then the plan, then the specs.
+- **What a process file must not hold:**
+  - a stack gate (those stay in `CLAUDE.md` § Quality Gates and the QA checklist);
+  - an earned rule (those stay in `CLAUDE.md`);
+  - anything a script parses.
+- **What stays in `CLAUDE.md`**, whatever the process: `## Lane` and `## Earned rules`, because the engine's scripts read them there and do not follow imports; the stack's commands, references and gates; and the project part with `## Hard constraints`.
+- **The file is the repo's own.** A starter or plugin ships one only as a starting copy; the repo edits it. No said skill reads `## Process`; the skills run on a repo whatever it says.
 
 ## Out of scope
 
@@ -108,6 +139,7 @@ Do **not** reach for a multi-module split as the starting layout. Most macOS app
 | `App/` + `Features/` + `Core/` + `UI/`, settings in xcconfig | **Chosen** — predictable locations, reviewable build config, testable seams |
 | Xcode default flat group, settings in the target editor | Rejected — every setting change is an unreviewable `pbxproj` diff; no seams |
 | MVC-by-kind (`Controllers/`, `Views/`, `Models/`) | Rejected — a feature's files scatter across three folders; touching one capability means three directories |
+| One logic package from day one (`<Product>Core/`) | **Chosen** (0.3.0) — the window-free logic gets a compiler-checked boundary and a test tier that runs in seconds; one package, not one per feature |
 | Multi-module SPM from day one (`Packages/*` per feature) | Rejected as the default — real enforcement, but pays build-graph and incremental-build cost before any boundary has been violated. Available as an escalation |
 | Workspace of several app targets | Rejected — one shipped binary; a second target is a second thing to sign, notarize, and keep in version lockstep |
 
@@ -115,7 +147,7 @@ Do **not** reach for a multi-module split as the starting layout. Most macOS app
 
 **Positive:** predictable locations for humans and LLMs; build configuration is a reviewable text diff; `pbxproj` conflicts drop to file-membership changes only; each external system has exactly one swappable seam; `AppDelegate` stays readable.
 
-**Negative:** more folders than Xcode's default; the `Core/`→`Features/` direction has no compiler enforcement in a single module and depends on review; adding a file still touches `pbxproj` (unavoidable in an Xcode-driven project).
+**Negative:** more folders than Xcode's default; inside the app target the `Core/`→`Features/` direction has no compiler enforcement and depends on review; the logic package adds one package to the build graph; adding a file still touches `pbxproj` (unavoidable in an Xcode-driven project).
 
 ## Related
 

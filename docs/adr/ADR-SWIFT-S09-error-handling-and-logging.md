@@ -3,6 +3,7 @@
 **Date:** 2026-07-25
 **Status:** Accepted
 **Class:** System (portable across Swift / macOS app projects)
+**Amended:** 2026-12-14 (said-swift 0.3.0: rule 7a, the signal channel)
 
 ## Problem
 
@@ -53,6 +54,9 @@ And on a user's machine there is no debugger. Whatever the app recorded at the m
    ```
 
    Categories match the architecture (one per feature or service), so `log show --predicate 'category == "runtime"'` is a usable filter.
+
+7a. **A line a tool reads is a declared signal, not a log and not a `print`.**
+   When a test harness, script or agent reads the app's output to know a state ("ready", "export done"), that output is a protocol: one place in the code emits it (a `Signal` type or a file the harness names), its lines have a fixed form and are listed in the spec, and changing one is a change of contract. Logging stays `os.Logger`; signals never go through it, because log levels, privacy redaction and persistence are wrong for a protocol. Evidence: an app grew 50 `print` calls that its tools parsed, which rule 7 alone could not tell from stray debugging.
 
 8. **Respect log privacy.**
    Unified logging redacts interpolated values by default. Mark non-sensitive values `.public` deliberately (`"\(path, privacy: .public)"`); never mark user content, tokens, or paths containing usernames public without thinking about it. The redaction default is a feature — do not blanket-disable it.
