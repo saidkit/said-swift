@@ -6,6 +6,10 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		B3000001 /* MyAppCore in Frameworks */ = {isa = PBXBuildFile; productRef = B2000001 /* MyAppCore */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		A1000001 /* MyApp */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (A1000003); explicitFileTypes = {}; explicitFolders = (); path = MyApp; sourceTree = "<group>"; };
 		A1000002 /* MyAppTests */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = MyAppTests; sourceTree = "<group>"; };
@@ -36,7 +40,7 @@
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
-		A3000001 = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		A3000001 = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (B3000001 /* MyAppCore in Frameworks */); runOnlyForDeploymentPostprocessing = 0; };
 		A3000002 = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
 /* End PBXFrameworksBuildPhase section */
 
@@ -86,6 +90,7 @@
 			dependencies = ();
 			fileSystemSynchronizedGroups = (A1000001);
 			name = MyApp;
+			packageProductDependencies = (B2000001 /* MyAppCore */);
 			productName = MyApp;
 			productReference = A2000001;
 			productType = "com.apple.product-type.application";
@@ -124,6 +129,7 @@
 			hasScannedForEncodings = 0;
 			knownRegions = (en, Base);
 			mainGroup = A4000000;
+			packageReferences = (B1000001 /* XCLocalSwiftPackageReference "MyAppCore" */);
 			minimizedProjectReferenceProxies = 1;
 			preferredProjectObjectVersion = 77;
 			productRefGroup = A4000001;
@@ -188,6 +194,14 @@
 		A6000001 = { isa = XCConfigurationList; buildConfigurations = (A6000020, A6000021); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
 		A6000002 = { isa = XCConfigurationList; buildConfigurations = (A6000030, A6000031); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
 /* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		B1000001 /* XCLocalSwiftPackageReference "MyAppCore" */ = {isa = XCLocalSwiftPackageReference; relativePath = MyAppCore; };
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		B2000001 /* MyAppCore */ = {isa = XCSwiftPackageProductDependency; package = B1000001 /* XCLocalSwiftPackageReference "MyAppCore" */; productName = MyAppCore; };
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = A0000001 /* Project object */;
 }

@@ -118,7 +118,7 @@ The repo's development process (how work is planned, built, checked and closed) 
   - its own rules, labelled;
   - the precedence: Hard constraints, then earned rules, then the process's rules and the QA contract, then conventions and rule files, then the plan, then the specs.
 - **What a process file must not hold:**
-  - a stack gate (those stay in `CLAUDE.md` § Quality Gates and the QA checklist);
+  - a stack gate (those stay in `CLAUDE.md` and the QA checklist);
   - an earned rule (those stay in `CLAUDE.md`);
   - anything a script parses.
 - **What stays in `CLAUDE.md`**, whatever the process: `## Lane` and `## Earned rules`, because the engine's scripts read them there and do not follow imports; the stack's commands, references and gates; and the project part with `## Hard constraints`.

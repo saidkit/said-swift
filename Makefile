@@ -5,6 +5,7 @@
 # Never inline a raw xcodebuild invocation into a doc, a task entry, or CI — put it here.
 #
 # TIERS (ADR-SWIFT-S11) — named for WHEN they run:
+#   make unit         seconds   logic package tests       → inner loop (no app host)
 #   make pre-commit   seconds   format-check + lint       → .git pre-commit hook
 #   make ci           minutes   + build + test            → .git pre-push hook, CI
 #   make validate     release   signature + hardening     → on the built bundle
@@ -22,6 +23,11 @@ SCHEME        ?= $(APP_NAME)
 BUILD_DIR     ?= $(APP_ROOT)/build
 TEST_SOURCES  ?= $(APP_ROOT)/$(APP_NAME)Tests
 ENTITLEMENTS  ?= $(APP_SOURCES)/Supporting/$(APP_NAME).entitlements
+# The logic package (ADR-SWIFT-S11 rule 2): a local SwiftPM package the app depends on.
+CORE_NAME     ?= $(APP_NAME)Core
+CORE_ROOT     ?= $(APP_ROOT)/$(CORE_NAME)
+CORE_SOURCES  ?= $(CORE_ROOT)/Sources/$(CORE_NAME)
+CORE_TESTS    ?= $(CORE_ROOT)/Tests/$(CORE_NAME)Tests
 
 # Hardened-runtime exceptions this project has justified IN WRITING (ADR-SWIFT-S10).
 # Empty by default: R-GATE-HARDENING fails on any exception not listed here. Add a key
@@ -47,7 +53,12 @@ BUNDLE        ?= $(DERIVED_DATA)/Build/Products/$(CONFIGURATION)/$(APP_NAME).app
 INFO_PLIST    ?= $(BUNDLE)/Contents/Info.plist
 # Test code is code: the ADR rules (no print, no force-unwrap, no ambient globals) apply
 # there too, and an unformatted test file drifts just as fast as any other.
-FORMAT_PATHS  := "$(APP_SOURCES)" $(shell [ -d "$(TEST_SOURCES)" ] && echo '"$(TEST_SOURCES)"')
+FORMAT_PATHS  := "$(APP_SOURCES)" $(shell [ -d "$(TEST_SOURCES)" ] && echo '"$(TEST_SOURCES)"') \
+                 $(shell [ -f "$(CORE_ROOT)/Package.swift" ] && echo '"$(CORE_ROOT)/Package.swift" "$(CORE_SOURCES)"') \
+                 $(shell [ -d "$(CORE_TESTS)" ] && echo '"$(CORE_TESTS)"')
+# The logic package must stay free of UI frameworks. SwiftPM cannot forbid an import, so
+# `make core-boundary` greps for one (attribute, access-level and `import struct` forms too).
+CORE_FORBIDDEN_IMPORT := ^[[:space:]]*(@[A-Za-z_]+[[:space:]]+)*((public|package|internal|fileprivate|private)[[:space:]]+)?import[[:space:]]+((typealias|struct|class|enum|protocol|let|var|func)[[:space:]]+)?(AppKit|SwiftUI|Cocoa)([^A-Za-z0-9_]|$$)
 SWIFTLINT     ?= swiftlint
 SWIFTFORMAT   ?= xcrun swift-format
 
@@ -58,7 +69,7 @@ DANGEROUS_ENTITLEMENTS := \
   com.apple.security.cs.disable-executable-page-protection
 
 .DEFAULT_GOAL := help
-.PHONY: help doctor build clean test lint format format-check validate sign-check hardening \
+.PHONY: help doctor build clean test unit unit-one core-boundary guard-core lint format format-check validate sign-check hardening \
         pre-commit ci scan scan-secrets scan-deadcode tooling-check install-hooks release \
         guard-workspace guard-bundle
 
@@ -70,6 +81,7 @@ help:
 doctor:
 	@echo "app sources : $(APP_SOURCES) $$([ -d "$(APP_SOURCES)" ] && echo present || echo MISSING)"
 	@echo "workspace   : $(WORKSPACE) $$([ -d "$(WORKSPACE)" ] && echo present || echo MISSING)"
+	@echo "core package: $(CORE_ROOT) $$([ -f "$(CORE_ROOT)/Package.swift" ] && echo present || echo 'MISSING — make unit cannot run')"
 	@echo "bundle      : $(BUNDLE) $$([ -d "$(BUNDLE)" ] && echo present || echo 'MISSING — run make build')"
 	@echo "entitlements: $(ENTITLEMENTS) $$([ -f "$(ENTITLEMENTS)" ] && echo present || echo MISSING)"
 	@echo "swiftlint   : $$(command -v $(SWIFTLINT) >/dev/null && $(SWIFTLINT) version || echo 'MISSING — brew bundle')"
@@ -82,7 +94,7 @@ doctor:
 	  else echo "NOT installed — run 'make install-hooks'"; fi
 	@printf "lint scope  : "; \
 	  inc=$$(awk '/^included:/{f=1;next} /^[a-z_]+:/{f=0} f && /^  - /{gsub(/^  - /,"");print}' .swiftlint.yml); \
-	  miss=""; for want in "$(APP_SOURCES)" "$(TEST_SOURCES)"; do want="$${want#./}"; \
+	  miss=""; for want in "$(APP_SOURCES)" "$(TEST_SOURCES)" "$(CORE_SOURCES)" "$(CORE_TESTS)"; do want="$${want#./}"; \
 	    echo "$$inc" | grep -qx "$$want" || miss="$$miss $$want"; done; \
 	  if [ -z "$$miss" ]; then echo "OK ($$(echo $$inc | tr '\n' ' '))"; \
 	  else echo "MISSING from .swiftlint.yml included:$$miss"; \
@@ -109,12 +121,43 @@ guard-workspace:
 guard-bundle:
 	@test -d "$(BUNDLE)" || { echo "error: $(BUNDLE) not found — run 'make build' first."; exit 1; }
 
+guard-core:
+	@test -f "$(CORE_ROOT)/Package.swift" || { \
+	  echo "error: $(CORE_ROOT)/Package.swift does not exist — the logic package is missing."; \
+	  echo "       make unit cannot run; say so in the task's ### Fix rather than claiming a pass."; \
+	  exit 1; }
+	@find "$(CORE_TESTS)" -name '*.swift' 2>/dev/null | grep -q . || { \
+	  echo "error: no Swift test files under $(CORE_TESTS) — make unit would pass vacuously."; \
+	  exit 1; }
+
+## core-boundary: fail if the logic package imports AppKit, SwiftUI or Cocoa (part of make unit)
+core-boundary: guard-core
+	@hits=$$(grep -rnE --include='*.swift' '$(CORE_FORBIDDEN_IMPORT)' \
+	           "$(CORE_ROOT)/Package.swift" "$(CORE_ROOT)/Sources" "$(CORE_ROOT)/Tests" || true); \
+	if [ -n "$$hits" ]; then \
+	  echo "error: $(CORE_NAME) must not import a UI framework (ADR-SWIFT-S11, logic tier):"; \
+	  echo "$$hits" | sed 's/^/       /'; exit 1; \
+	else echo "core boundary: no AppKit/SwiftUI/Cocoa import in $(CORE_NAME)"; fi
+
+## unit: LOGIC tier (seconds) — <App>Core tests via swift test, no app host — R-GATE-TEST (logic tier)
+unit: core-boundary
+	swift test --package-path "$(CORE_ROOT)"
+
+## unit-one: LOGIC tier — re-run one test by name: make unit-one T=<name>
+unit-one: core-boundary
+	@test -n "$(T)" || { echo "usage: make unit-one T=<test name or filter regex>"; exit 1; }
+	@set -o pipefail; \
+	out=$$(swift test --package-path "$(CORE_ROOT)" --filter '$(T)' 2>&1); rc=$$?; echo "$$out"; \
+	if [ $$rc -eq 0 ] && echo "$$out" | grep -qE 'with 0 tests|No matching test cases'; then \
+	  echo "error: no test matched T=$(T) — nothing ran, which is not a pass."; rc=1; fi; \
+	exit $$rc
+
 ## build: compile the app — R-GATE-BUILD (Swift has no separate typecheck; the build is it)
 build: guard-workspace
 	xcodebuild -workspace "$(WORKSPACE)" -scheme "$(SCHEME)" \
 	           -configuration $(CONFIGURATION) -derivedDataPath "$(DERIVED_DATA)" build
 
-## test: run the unit-test suite — R-GATE-TEST
+## test: APP tier (minutes) — every test target via xcodebuild, the app as test host — R-GATE-TEST
 test: guard-workspace
 	xcodebuild -workspace "$(WORKSPACE)" -scheme "$(SCHEME)" \
 	           -configuration $(CONFIGURATION) -derivedDataPath "$(DERIVED_DATA)" test
@@ -238,7 +281,7 @@ install-hooks:
 
 ## clean: remove build products
 clean:
-	rm -rf "$(BUILD_DIR)"
+	rm -rf "$(BUILD_DIR)" "$(CORE_ROOT)/.build"
 
 ## notarize: zip -> notarytool submit --wait -> staple -> validate (ADR-SWIFT-S10)
 notarize: guard-bundle

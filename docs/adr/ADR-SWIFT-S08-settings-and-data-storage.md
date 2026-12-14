@@ -61,7 +61,7 @@ If the user edits it by hand, it is user configuration. If only the app writes i
     Two stores means two operations — remove the defaults domain *and* the configuration directory. UI that implies one wipe covers both is a support burden. The same applies to uninstall documentation.
 
 11. **An automated run never touches the user's store or defaults.**
-    A test, a tool or an agent that launches the app sets `<PRODUCT>_DATA` to a fresh absolute temp folder. With it set, the app resolves its data root to that folder and its defaults to a separate suite derived from the bundle id (`<bundle id>.automated`), never `UserDefaults.standard` or the real Application Support folder. A relative path is ignored and the normal locations apply. The resolver is pure logic in `<Product>Core/` and its cases are tested there (`make unit`). Evidence: automated runs of an app without this rule rewrote the user's real preference plist twice.
+    A test, a tool or an agent that launches the app sets `<PRODUCT>_DATA` to a fresh absolute temp folder. With it set, the app resolves its data root to that folder and its defaults to a separate suite derived from the bundle id (`<bundle id>.automated`), never `UserDefaults.standard` or the real Application Support folder. A relative or empty value is rejected and the app does not start, so a mistyped override never falls back to the real store. The resolver is pure logic in `<Product>Core/` and its cases are tested there (`make unit`). Evidence: automated runs of an app without this rule rewrote the user's real preference plist twice.
 
 ## Sandbox note
 

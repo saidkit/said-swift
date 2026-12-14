@@ -64,6 +64,13 @@ SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES
 // pure-xcconfig setup must state it, or the test target cannot see the app module.
 ENABLE_TESTABILITY[config=Debug] = YES
 
+// ---- Architectures ----------------------------------------------------------------
+// Also implicit in Xcode's template, required here: a Debug build of the app is otherwise
+// universal while Xcode builds the local <Product>Core package for the active arch only,
+// and the x86_64 slice fails with "Unable to resolve module dependency" (verified).
+// Release stays universal for both.
+ONLY_ACTIVE_ARCH[config=Debug] = YES
+
 // ---- Diagnostics ----------------------------------------------------------------
 
 // Compile-time regression alarms. Underused and high value: they turn "the build got
