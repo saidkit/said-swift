@@ -2,6 +2,12 @@
 
 The releases of this Swift / AppKit macOS SAID starter, newest first. A cloned project records which release it is based on in its `## Lane` block (`SAID.starter:`); this file says what each release is. Versions follow [semver](https://semver.org/).
 
+## said-swift@0.4.1 - 2026-12-15
+
+No lane action.
+
+- `upgrade/import-off-check.sh`: a failed `claude` call is a failure, not a pass: a live import is checked as a control, and the check exits non-zero when it does not expand or an off form does; it removes its temp files by name.
+
 ## said-swift@0.4.0 - 2026-12-15
 
 Upgrade an existing lane with `upgrade/said-swift-0.4.0.md` (read-only checks C1-C4, no engine script).
