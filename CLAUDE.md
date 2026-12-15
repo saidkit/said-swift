@@ -2,11 +2,11 @@
 
 ## Lane
 
-A **lane** is a tree that owns a full SAID cycle: its own feature specs, task log, working dir and ADRs. A lane is **not a mount**: a project may build into several mounts and remain one lane. This project is one lane and single-app (no app segment in the task id); `scripts/` and `stencils/` are tooling, not lane code.
+SAID lane definition. Every path below is relative to this lane's root.
 
 - SAID.lane:         said-swift
-- SAID.version:      said@0.26.0
-- SAID.starter:      said-swift@0.3.0
+- SAID.version:      said@0.28.0
+- SAID.starter:      said-swift@0.4.0
 - SAID.docs-root:    docs/
 - SAID.mounts:       [<Product>/]
 - SAID.feature-spec: docs/features/<id>.md
@@ -68,26 +68,16 @@ Start with **this file only**. Then load deeper context by task — see **Implem
 - Build config → `<Product>/Build Configs/*.xcconfig`
 
 ## File Structure
-```
-docs/
-├── idea.md                       # Product context (why)
-├── vision.md                     # Technical architecture (what)
-├── conventions.md                # Code patterns (how)
-├── process-said.md               # the process this repo runs, imported by CLAUDE.md § Process
-├── adr/
-│   ├── ADR-SWIFT-S0x-topic.md    # STARTER ADRs - the portable said-swift spine
-│   └── ADR-SWIFT-00x-topic.md    # Project ADRs — this product (none ship with the template)
-├── features/                     # SAID process: specs, task logs, templates (docs/process-said.md)
-│   ├── README.md                 # Feature structure reference
-│   ├── template.md               # Feature spec stencil
-│   ├── template-tasks.md         # Task log stencil + authoring discipline
-│   └── <FEAT>-<NN>.md            # Feature specs
-├── qa/
-│   ├── feature-qa-checklist.md   # R-GATE-* definitions (the only place verify: lives)
-│   └── feature-ux-checklist.md   # per-surface UX gate
-├── ux/                           # UX shape specs (shell / menubar / settings / lists / errors)
-└── working/<id>/                  # the process's working folder (SAID: per feature) — never cited from a task body
-```
+- `docs/`
+  - `idea.md` - product context (why)
+  - `vision.md` - technical architecture (what)
+  - `conventions.md` - code patterns (how)
+  - `process-<id>.md` - the process this repo runs, imported by `CLAUDE.md` § Process
+  - `adr/ADR-SWIFT-SXX-topic.md` - STARTER ADRs, the portable said-swift spine; `adr/ADR-SWIFT-0XX-topic.md` - project ADRs, this product (none ship with the template)
+  - `features/` - the process's specs, task logs and templates (§ Process): read `README.md` for structure reference
+  - `qa/feature-qa-checklist.md` - `R-GATE-*` definitions (the only place `verify:` lives); `qa/feature-ux-checklist.md` - the per-surface UX gate
+  - `ux/` - UX shape specs (shell, menubar, settings, lists, errors)
+  - `working/<id>/` - the process's working folder (SAID: per feature), never cited from a task body
 
 ## Navigation Map
 
@@ -134,9 +124,11 @@ Never inline a raw `xcodebuild` invocation into a doc, a task entry, or CI — a
 - **Test Everything** — untested code is broken code; no test needs a window or a permission prompt
 
 ## Claude Code Reminders
+- **Before starting a unit of work (feature, task)**, re-read the process rules (`## Process rules` of the imported process).
 - **Context Management**: start with this guide only, add incrementally
 - **File Loading**: only load files you're actively editing
 - **Quality Gates**: always run `make ci` before marking complete; if a gate cannot run, say which and why — never claim a pass that didn't happen
+- **UI change**: run the app for a UI-affecting change
 - **Read First**: always read files before editing them
 - **Build settings**: `.xcconfig` only, never the Xcode target editor
 - **Diagrams**: use Mermaid or nested outlines — NEVER ASCII art / pseudographics
@@ -165,7 +157,8 @@ subset. Rule definitions and tiers: `docs/qa/feature-qa-checklist.md`. Tiering r
 
 ---
 
-## Earned rules (full context in the linked ADR)
+## Earned rules
+Full context in linked ADR or files:
 - **R-SWIFT-01** — **`AppDelegate` composes, it doesn't implement** — it builds `AppEnvironment` and hands off; no logic (also ADR-SWIFT-S05) → docs/adr/ADR-SWIFT-S01-repository-structure.md
 - **R-SWIFT-02** — **All build settings live in `.xcconfig`** — a setting in `project.pbxproj` is a setting nobody reviewed → docs/adr/ADR-SWIFT-S10-build-signing-distribution.md
 - **R-SWIFT-03** — **UI is `@MainActor`, logic is not** — annotate the type; blocking work never runs on the main actor (also ADR-SWIFT-S07) → docs/adr/ADR-SWIFT-S03-feature-structure.md
@@ -183,10 +176,13 @@ subset. Rule definitions and tiers: `docs/qa/feature-qa-checklist.md`. Tiering r
 - **R-SWIFT-15** — **`get-task-allow` never ships** — debugger attach on a release build, and a notarization rejection → docs/adr/ADR-SWIFT-S10-build-signing-distribution.md
 - **R-SWIFT-16** — **Write `@MainActor` and `nonisolated` explicitly** — never rely on the absence of an annotation; default isolation is a build setting → docs/adr/ADR-SWIFT-S07-concurrency-and-main-thread.md
 - **R-SWIFT-17** — **Bundle ID and `CFBundleVersion` are one-way doors** — TCC grants and update floors are keyed to them → docs/adr/ADR-SWIFT-S10-build-signing-distribution.md
+- **R-RELEASE-01** — Releases of this repo follow its release ADR → docs/adr/ADR-SWIFT-S12-release-procedure.md
+- **R-COMMIT-01** — Commits follow the process's rule R-PROCESS-COMMIT → CLAUDE.md#process
 
 ## Process
-This repo runs **said**. Its process (how work is planned, built, checked and closed) is in the imported file below. To change the process, write `docs/process-<id>.md` and import it instead; to switch the process off, comment out the import (`ADR-SWIFT-S01` § The process is a file the instructions import).
-@docs/process-said.md
+The process this repo runs (how work is planned, built, checked and closed) is the file imported below.
+<!--To change the process, write `docs/process-<id>.md` and import it instead; to switch the process off, comment out the import (`ADR-SWIFT-S01` § The process is a file the instructions import). -->
+<!--TODO: @docs/process-<id>.md-->
 
 <!-- ============================================================================
      PROJECT-SPECIFIC SECTION — intentionally empty in the said-swift starter.
@@ -196,4 +192,4 @@ This repo runs **said**. Its process (how work is planned, built, checked and cl
      ============================================================================ -->
 
 ## Hard constraints
-<!-- The operator's standing directives for this project, one line each (for example "every app launch from a test or tool sets MYAPP_DATA to a fresh temp dir"). They bind every session, agent and process; a broken one is a P0 in any review. Empty until the operator gives one. -->
+<!-- Custom standing directives for this project, one line each (for example "every app launch from a test or tool sets MYAPP_DATA to a fresh temp dir"). They bind every session, agent and process; a broken one is a P0 in any review. Empty until the project defines one. -->

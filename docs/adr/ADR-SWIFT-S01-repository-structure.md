@@ -4,6 +4,7 @@
 **Status:** Accepted
 **Class:** System (portable across Swift / macOS app projects)
 **Amended:** 2026-12-14 (said-swift 0.3.0: the logic package `<Product>Core/`, rule 10; the process imported by `CLAUDE.md`)
+**Amended:** 2026-12-15 (said-swift 0.4.0: the process's own rules in a `## Process rules` section; the starter leaves the import as a TODO)
 
 ## Problem
 
@@ -102,10 +103,10 @@ Do **not** reach for a multi-module split beyond the logic package as the starti
 
 ## The process is a file the instructions import
 
-The repo's development process (how work is planned, built, checked and closed) is not written into `CLAUDE.md`. It lives in one file, `docs/process-<id>.md`, which `CLAUDE.md` imports from its `## Process` section. The starter ships `docs/process-said.md` and imports it.
+The repo's development process (how work is planned, built, checked and closed) is not written into `CLAUDE.md`. It lives in one file, `docs/process-<id>.md`, which `CLAUDE.md` imports from its `## Process` section. The starter ships `docs/process-said.md` and leaves the import line as a TODO, `<!--TODO: @docs/process-<id>.md-->`; a repo built from it writes the live line of the process it runs.
 
 - **The section.** `## Process` names the process in words and holds at most one live import line, `@docs/process-<id>.md`. It sits after `## Earned rules`.
-- **Switching it off.** The import is put in an HTML comment, `<!-- @docs/process-<id>.md -->`; Claude Code does not expand an import inside one. That is a checked fact, not a documented one, so the starter's `upgrade/import-off-check.sh` is run before each release. If the comment ever expands, the import goes in a code span instead (`` `@docs/process-<id>.md` ``), which is documented as not expanded.
+- **Switching it off.** The import is put in an HTML comment, `<!-- @docs/process-<id>.md -->`; Claude Code does not expand an import inside one. That is a checked fact, not a documented one; the starter's `upgrade/import-off-check.sh` checks it. If the comment ever expands, the import goes in a code span instead (`` `@docs/process-<id>.md` ``), which is documented as not expanded.
 - **Changing it.** Write `docs/process-<other>.md`, then point the import line at it and change the section's first line. The old file may stay in the repo, not imported.
 - **What a process file holds:**
   - the process id and the skills or agents that run it;
@@ -113,9 +114,8 @@ The repo's development process (how work is planned, built, checked and closed) 
   - the unit of work and its templates;
   - the path of a unit;
   - who commits, when, and where;
-  - what waits for the operator;
   - what closes a unit;
-  - its own rules, labelled;
+  - its own rules, in a `## Process rules` section, one line each under an `R-PROCESS-*` id
   - the precedence: Hard constraints, then earned rules, then the process's rules and the QA contract, then conventions and rule files, then the plan, then the specs.
 - **What a process file must not hold:**
   - a stack gate (those stay in `CLAUDE.md` and the QA checklist);

@@ -25,6 +25,7 @@ A **documentation-and-gates spine, not a code scaffold** — it ships no `.xcode
   | S09 | Typed per-seam errors; **expected vs unexpected**; `os.Logger`; permission failures get a route; **a declared signal channel** |
   | S10 | xcconfig layering, `make` facade, notarize → **staple**, derived versioning, one-way doors |
   | S11 | Quality gates **tiered by feedback cost**; the logic tier `make unit`; both git hooks wired; one owner per concern, asserted |
+  | S12 | The release procedure of the repo itself (not the app): tag `<name>-v<semver>`, the default branch as the landing branch, who pushes, done only on the remote |
 
 - **`features/`, `qa/`, `ux/`** — feature-spec + append-only task-log stencils, `R-GATE-*` definitions, and a per-surface macOS UX checklist (window / settings / menubar / list / form / alert / permission)
 
@@ -71,7 +72,7 @@ Gate definitions live in [`docs/qa/feature-qa-checklist.md`](docs/qa/feature-qa-
 
 ## Workflow
 
-The development process is a file `CLAUDE.md` imports from its `## Process` section (ADR-SWIFT-S01). The starter ships SAID, [`docs/process-said.md`](docs/process-said.md): feature work runs the SAID phases over this spine — scope → architect → implement → verify → debrief — via the `said:` plugin. To run another process, write `docs/process-<id>.md` and point the import at it; to run none, comment the import out.
+The development process is a file `CLAUDE.md` imports from its `## Process` section (ADR-SWIFT-S01). The starter ships the SAID process as `docs/process-<id>.md`, its import left as a TODO: feature work runs the SAID phases over this spine — Scope, Act, Inspect, Debrief — via the `said:` plugin. To run it, replace the TODO with the live import line; to run another process, write its own `docs/process-<id>.md` and import that.
 
 ## After cloning
 

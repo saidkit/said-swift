@@ -22,6 +22,7 @@ Two classes live here:
 | ADR-SWIFT-S09-error-handling-and-logging.md | Handle a failure, log it, or decide whether the user sees it |
 | ADR-SWIFT-S10-build-signing-distribution.md | Build, sign, notarize, version, or ship |
 | ADR-SWIFT-S11-quality-gates.md | Add or move a quality gate, or reconcile the formatter with the linter |
+| ADR-SWIFT-S12-release-procedure.md | Release the repo: the tag shape, the landing branch, who pushes, when a release is done, the steps |
 
 ## Index
 
@@ -40,6 +41,7 @@ Two classes live here:
 | ADR-SWIFT-S09-error-handling-and-logging.md | Error handling & logging (typed per-seam errors; expected vs unexpected; `os.Logger`) |
 | ADR-SWIFT-S10-build-signing-distribution.md | Build, signing & distribution (xcconfig layering; `make` facade; notarize -> staple; derived versioning) |
 | ADR-SWIFT-S11-quality-gates.md | Quality gates (tiering by feedback cost; both git hooks; one owner per concern, asserted) |
+| ADR-SWIFT-S12-release-procedure.md | The release procedure (the repo's own release, not the app's: tag, landing branch, who pushes, done) |
 
 ### Project (your product)
 

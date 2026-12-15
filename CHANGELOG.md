@@ -2,6 +2,19 @@
 
 The releases of this Swift / AppKit macOS SAID starter, newest first. A cloned project records which release it is based on in its `## Lane` block (`SAID.starter:`); this file says what each release is. Versions follow [semver](https://semver.org/).
 
+## said-swift@0.4.0 - 2026-12-15
+
+Upgrade an existing lane with `upgrade/said-swift-0.4.0.md` (read-only checks C1-C4, no engine script).
+
+- The `## Lane` block is stamped `said@0.28.0`.
+- `docs/process-said.md` is the process every SAID starter now ships, the same file: its own rules in a `## Process rules` section (`R-PROCESS-UNIT`, the unit of work; `R-PROCESS-DONE`, before a task is marked complete its spec and task log are updated; `R-PROCESS-COMMIT`, the session commits each task to the feature branch when it closes green, the default branch moves only by a release); a per-change loop without the approval step; the phases named Scope, Act, Inspect, Debrief, `/said:review-ux` at each task's close and the Inspect gates (`/said:review-feature`, `/said:review-qa`, `/said:accept`) once every task is Done; a `## Feature organization` section. `## Orchestrators`, `## Commit policy`, "Before marking complete" and `## Reading for feature work` are gone.
+- ADR-SWIFT-S12, the release procedure (new): the tag `said-swift-v<semver>`, the landing branch, who pushes, when a release is done, and the steps; `CLAUDE.md` names it in a new `R-RELEASE-01` line. The ADR index and the README list it.
+- `CLAUDE.md`: `## Earned rules` names the commit policy in an `R-COMMIT-01` line that points to `R-PROCESS-COMMIT`; a project overrides the policy by rewriting that line. Reminders gain a line that re-reads the process rules before a unit of work, and "run the app for a UI-affecting change" (the old process's Test step held it). The `## Process` section ships its import as the TODO comment `<!--TODO: @docs/process-<id>.md-->` for the repo to fill. The `## Lane` prose is one line; `## File Structure` is a nested list in place of the box-drawing tree; the Earned rules heading and the Hard constraints comment are reworded.
+- ADR-SWIFT-S01: a process file holds its own rules in a `## Process rules` section; it no longer lists what waits for the operator; the starter leaves the import line as a TODO.
+- README: the process paragraph names the phases Scope, Act, Inspect, Debrief and the import left as a TODO.
+- `docs/features/README.md` and `docs/qa/feature-qa-checklist.md`: Act's Architect step, Act and the Inspect hygiene gate in place of the numbered phases.
+- `upgrade/said-swift-0.4.0.md`: the playbook for a lane on 0.3.0, checks C1-C4.
+
 ## said-swift@0.3.0 - 2026-12-14
 
 Upgrade an existing lane with `upgrade/said-swift-0.3.0.md` (read-only checks C1-C5, no engine script).
