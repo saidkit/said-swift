@@ -2,6 +2,14 @@
 
 The releases of this Swift / AppKit macOS SAID starter, newest first. A cloned project records which release it is based on in its `## Lane` block (`SAID.starter:`); this file says what each release is. Versions follow [semver](https://semver.org/).
 
+## said-swift@0.4.2 - 2026-12-17
+
+Upgrade an existing lane with `upgrade/said-swift-0.4.2.md` (read-only checks C1-C2, no engine script).
+
+- `docs/conventions.md`: the line "**No commits without explicit user request.**" of the Never list is removed; it contradicted the process's rule `R-PROCESS-COMMIT`, which the `R-COMMIT-01` line of `CLAUDE.md` names. A lane removes its own copy of the line.
+- `upgrade/said-swift-0.4.0.md`: check C3 also checks that the file the `R-COMMIT-01` line links exists, as it already did for `R-RELEASE-01`.
+- `upgrade/said-swift-0.4.2.md`: the playbook for a lane on 0.4.0 or 0.4.1, checks C1-C2; C1 runs the same commit-line test, so a lane that walked 0.4.0 before this release gets it.
+
 ## said-swift@0.4.1 - 2026-12-15
 
 No lane action.

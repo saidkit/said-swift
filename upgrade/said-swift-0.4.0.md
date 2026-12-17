@@ -93,7 +93,7 @@ OLD
 exit $N
 ```
 
-**C3 -- the `CLAUDE.md` lines.** Expect every old line `removed from CLAUDE.md`, every new line `in CLAUDE.md`, `release line: ok (<path>)`, `commit line: ok`, `process section: ok`, `live imports: 1` (`0` on the starter's own tree, which ships the TODO; a lane that has switched its process off on purpose reads `0` too, its choice).
+**C3 -- the `CLAUDE.md` lines.** Expect every old line `removed from CLAUDE.md`, every new line `in CLAUDE.md`, `release line: ok (<path>)`, `commit line: ok (<path>)`, `process section: ok`, `live imports: 1` (`0` on the starter's own tree, which ships the TODO; a lane that has switched its process off on purpose reads `0` too, its choice).
 
 ```bash
 T="${T:-.}"; N=0; C="$T/CLAUDE.md"
@@ -115,7 +115,8 @@ Full context in linked ADR or files:
 NEW
 r=$(grep -E '^- \*\*R-RELEASE-01\*\* .*(->|→) `?docs/adr/ADR-[A-Z]+-S12-release-procedure\.md`?$' "$C" | sed -E 's/.*(->|→) //; s/`//g')
 if [ -n "$r" ] && [ -f "$T/$r" ]; then echo "release line: ok ($r)"; else echo "release line: absent or its file missing"; N=$((N+1)); fi
-grep -qE '^- \*\*R-COMMIT-01\*\* .*(->|→) ' "$C" && echo "commit line: ok" || { echo "commit line: absent"; N=$((N+1)); }
+c=$(grep -E '^- \*\*R-COMMIT-01\*\* .*(->|→) ' "$C" | head -1 | sed -E 's/.*(->|→) //; s/`//g; s/#.*//; s/[[:space:]]*$//')
+if [ -n "$c" ] && [ -f "$T/$c" ]; then echo "commit line: ok ($c)"; else echo "commit line: absent or its file missing"; N=$((N+1)); fi
 er=$(grep -n '^## Earned rules' "$C" | head -1 | cut -d: -f1); pr=$(grep -n '^## Process$' "$C" | head -1 | cut -d: -f1)
 if [ -n "$pr" ] && [ -n "$er" ] && [ "$pr" -gt "$er" ]; then echo "process section: ok"; else echo "process section: absent or above Earned rules"; N=$((N+1)); fi
 L=$(grep -cE '^@docs/process-[a-z0-9-]+\.md[[:space:]]*$' "$C"); echo "live imports: $L"; [ "$L" -le 1 ] || N=$((N+1))

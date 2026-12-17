@@ -396,7 +396,6 @@ Applies equally to magic strings — defaults keys, notification names, URL sche
 - **No logic in `AppDelegate`** — it composes and hands off.
 - **No logic in `.xib`.**
 - **No user-facing string that isn't `String(localized:)`.**
-- **No commits without explicit user request.**
 
 ---
 
