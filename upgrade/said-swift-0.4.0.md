@@ -55,7 +55,7 @@ Check with C3.
 
 ## Step 4 -- Stamp the lane
 
-Set by hand, last, after the walk: `SAID.version: said@0.28.0` and `SAID.starter: said-swift@0.4.0` in the `## Lane` block, proposed to the owner as a diff, never written by this step. Check with C4.
+Set by hand, last, after the walk: `SAID.starter: said-swift@0.4.0` in the `## Lane` block (`SAID.version:` stays as the lane has it, said@0.28.0 or later), proposed to the owner as a diff, never written by this step. Check with C4.
 
 ## Verify
 
@@ -123,11 +123,10 @@ L=$(grep -cE '^@docs/process-[a-z0-9-]+\.md[[:space:]]*$' "$C"); echo "live impo
 exit $N
 ```
 
-**C4 -- the stamps.** Expect `SAID.version: said@0.28.0` and `SAID.starter: said-swift@0.4.0`.
+**C4 -- the stamp.** Expect `SAID.starter: said-swift@0.4.0`.
 
 ```bash
 T="${T:-.}"; N=0
-grep -nE 'SAID\.version:[[:space:]]*said@0\.28\.0' "$T/CLAUDE.md" || { echo "version stamp: not said@0.28.0"; N=$((N+1)); }
 grep -nE 'SAID\.starter:[[:space:]]*said-swift@0\.4\.0' "$T/CLAUDE.md" || { echo "starter stamp: not 0.4.0"; N=$((N+1)); }
 exit $N
 ```

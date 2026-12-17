@@ -2,6 +2,12 @@
 
 The releases of this Swift / AppKit macOS SAID starter, newest first. A cloned project records which release it is based on in its `## Lane` block (`SAID.starter:`); this file says what each release is. Versions follow [semver](https://semver.org/).
 
+## said-swift@0.4.3 - 2026-12-17
+
+No lane action.
+
+- `upgrade/said-swift-0.4.0.md`: check C4 checks only the starter stamp; it no longer demands `SAID.version: said@0.28.0` exactly, which failed a lane already on a later said. Step 4 says `SAID.version:` stays as the lane has it.
+
 ## said-swift@0.4.2 - 2026-12-17
 
 Upgrade an existing lane with `upgrade/said-swift-0.4.2.md` (read-only checks C1-C2, no engine script).
