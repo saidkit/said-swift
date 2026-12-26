@@ -12,7 +12,7 @@
 
 Each rule carries five fields:
 
-- **id** — stable handle the QA report / commits / `Refs:` lines cite (`R-GATE-BUILD`, …).
+- **id** — stable handle the QA report and commits cite (`R-GATE-BUILD`, …).
 - **source** — canonical source (ADR file or runtime convention).
 - **tier** — when it runs: `pre-commit` (seconds) · `ci` (minutes) · `release` (needs a built bundle) · `opt-in`. Tiering rationale: [ADR-SWIFT-S11](../adr/ADR-SWIFT-S11-quality-gates.md).
 - **applies-to** — which task shapes the rule fires for. `any` fires on every task.
@@ -210,7 +210,9 @@ pointer is skippable by an agent under long context:
 - **`make install-hooks`** → points `core.hooksPath` at `scripts/hooks/`: `pre-commit` runs
   the fast tier, `pre-push` runs the full tier. Both, or broken builds simply move to the remote.
 - **CI** → one step running `make ci`.
-- **`/said:review-qa`** → reads this file at task close and runs each applicable rule's `verify:`.
+- **`/said:review-qa`** → once a feature, at Inspect, runs the lane's `SAID.commands:` (`make ci`). It runs
+  single rows only from a table with a `command` column; this file has none, so a rule outside `make ci`
+  is run at the close of the task it applies to.
 - **`make doctor`** → reports what cannot currently run, whether the hooks are installed, and
   whether the linter's scope still matches `APP_SOURCES` (a stale path lints zero files and
   passes vacuously — the most dangerous failure a gate has).
