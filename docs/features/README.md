@@ -17,7 +17,7 @@ Feature specs and append-only task logs live here.
 Feature authoring principles per the SAID workflow:
 
 - **New feature**: `/said:architect <scope-path>` — Act's Architect step generates the spec + initial task log from a `scope.md`
-- **New task on an existing feature**: `/said:add-task <feature-id> [bug] [priority=High|Medium|Low]`
+- **New task on an existing feature**: `/said:add-task <feature-id> [bug] [lane=<LANE>]`
 - **Act**: `/said:impl <task-id>` — drives Phase A (Classify + Inventory) → Phase B (Build) → Phase C (Verify + close)
 
 ## Related

@@ -1,70 +1,33 @@
 # <FEAT>-<NN>: [Feature Name]
 
-## Context to load alongside this spec
-- `docs/ux/<spec>.md` — <why it applies>
-- `docs/adr/ADR-SWIFT-<SXX|00X>-<topic>.md` — <why it applies>
-- `<Product>/Features/<related>/` — <related code>
-- `docs/features/<FEAT>-<NN>.tasks.md` — implementation log
+**Surface:** `<native | none>`
 
-(Load these before authoring or modifying code in this feature.)
+<!-- Surface: write the line only when the feature differs from the lane's `SAID.surface:`; no line = the lane's medium.
+     `none` = nothing the user sees (an internal library, tooling): the lane's Checker skips the feature. -->
 
-## What & Why
-**User Story:** As a [user], I want [goal] so that [benefit]
-**Value:** [Why this matters]
+## Purpose
+[Who is stuck today, on what, and what changes for them once this is built. One short paragraph.]
+
+## Non-goals
+- [What a reader could expect here and will not get.]
+
+## Sources
+<!-- At most five: the documents that rule this feature (an ADR, a UX rule file, an upstream spec, a decision ledger, a sibling feature). -->
+- `docs/ux/<spec>.md` - [why it rules this feature]
+- `docs/adr/ADR-SWIFT-<SXX|00X>-<topic>.md` - [why it rules this feature]
 
 ## Requirements
-
-### Functional Requirements
-- [ ] [Core functionality requirement 1]
-- [ ] [Core functionality requirement 2]
-
-### UI Requirements
-- [ ] Surface: [WindowName / Settings pane / menu bar item] — [what it shows, how the user reaches it]
-- [ ] Shape: [window | panel | sheet | popover | menu | settings pane] — [why this one]
-- [ ] State: [`@Observable` model owned by …; what the views read]
-- [ ] Empty / loading / error states: [what each shows]
-- [ ] Keyboard: [key equivalents, default and cancel buttons, Tab order notes]
-
-### Platform Integration
-- [ ] Frameworks touched: [framework — via which `Core/<Service>/` contract]
-- [ ] Permissions required: [Accessibility / Automation / Screen Recording / none] — pre-flight
-      copy + recovery route
-- [ ] Concurrency: [what runs off the main actor; which callbacks hop]
-- [ ] Settings keys added: [namespaced key — which store (ADR-SWIFT-S08)]
-- [ ] Entitlements / Info.plist changes: [none, or which and why — R-GATE-SIGN applies]
-
-### Performance
-- [ ] [Main-thread budget, data volume, launch-time impact]
-
-## Acceptance Criteria
-```gherkin
-Given [initial state]
-When [user action]
-Then [observable outcome]
-
-And [additional condition]
-Then [additional outcome]
-```
-
-## Definition of Done
-
-See quality gates in `CLAUDE.md` (`R-GATE-*`, defined in `docs/qa/feature-qa-checklist.md`).
-UI-touching work also passes `docs/qa/feature-ux-checklist.md` via `/said:review-ux`.
-
-## Feature Tasks
-
-<!-- Optional: for features that discover subtasks during implementation.
-     Keep the summary table here; put the detailed log in a companion file.
-     Create: <FEAT>-<NN>.tasks.md (same directory, same prefix).
-
-| Task | Title | Status |
-|---|---|---|
-| <FEAT>-<NN>-01 | [Short title] | Todo / Done / Backlog / Canceled |
-
-Detailed task log: [<FEAT>-<NN>.tasks.md](<FEAT>-<NN>.tasks.md)
--->
-
-## Related
-- **ADRs:** [relevant architectural decisions]
-- **Features:** [dependent / related features]
-- **Issues:** [tickets]
+<!-- One line a requirement: the end state seen from outside, present tense, never how it is built, with every surface
+     where it shows (a window, the menu bar, a settings pane, a command, a stored file, a document). Then one to three acceptance lines,
+     each a thing to observe; every surface the requirement names is in one of them. A number is never reused; a later
+     requirement takes the next one.
+     A window, panel, sheet, popover, menu or settings pane: what it shows, how the user reaches it, its empty, loading and
+     error states, its keys. A permission: the text shown before the system asks, and the way back from a denial. A new
+     settings key, entitlement or `Info.plist` key: which and why (for the last two `R-GATE-SIGN` applies). A limit
+     (main-thread time, data volume, launch time) is a requirement with its number. The rules of
+     `docs/qa/feature-ux-checklist.md` for the surface's shape hold for every UI requirement and are not repeated here. -->
+- **R1 - [What is true once this is built, on which surfaces, with the rule that governs it, if any.]**
+  - [ ] [On surface A the user does X and sees Y; surface B, the command, prints Z.]
+  - [ ] [The near miss: what must not happen.]
+- **R2 - [The next end state, and where it shows.]**
+  - [ ] [How a reader of this line alone checks it.]
