@@ -5,8 +5,8 @@
 SAID lane definition. Every path below is relative to this lane's root.
 
 - SAID.lane:         said-swift
-- SAID.version:      said@0.28.0
-- SAID.starter:      said-swift@0.4.3
+- SAID.version:      said@1.0.0
+- SAID.starter:      said-swift@0.5.0
 - SAID.docs-root:    docs/
 - SAID.mounts:       [<Product>/]
 - SAID.feature-spec: docs/features/<id>.md
