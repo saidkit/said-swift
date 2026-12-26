@@ -1,8 +1,9 @@
 # Feature UX checklist — said-swift
 
-Mechanical per-surface UX gate for a macOS app. `/said:review-ux` runs each applicable rule
-against a changed surface and returns PASS / FAIL / SOFT-FLAG with `file:line` evidence (or a
-run-the-app observation). Rules are tagged by **surface shape** so only the relevant ones apply.
+Per-surface UX checklist for a macOS app. A person or the session checks each applicable rule by hand
+against a changed surface and reports PASS / FAIL / SOFT-FLAG with `file:line` evidence (or a
+run-the-app observation). The said plugin runs no Checker on this file.
+Rules are tagged by **surface shape** so only the relevant ones apply.
 
 Surface shapes: `window` · `settings` · `menubar` · `list` · `form` · `alert`.
 

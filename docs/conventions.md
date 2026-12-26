@@ -454,7 +454,7 @@ is worse than none ([ADR-SWIFT-S11](adr/ADR-SWIFT-S11-quality-gates.md)).
 
 `make` is the command facade (→ `scripts/` + `xcodebuild`); never inline an `xcodebuild` invocation in documentation. Concrete commands live in the `Makefile`; rule definitions live in the QA checklist.
 
-UI-touching tasks additionally run the UX gate — [`qa/feature-ux-checklist.md`](qa/feature-ux-checklist.md), via `/said:review-ux`.
+A UI-touching task is also checked by hand, by a person or by the session, against the rules of [`qa/feature-ux-checklist.md`](qa/feature-ux-checklist.md) that fit its surface. The said plugin runs no Checker on them; a project that wants a gate adds its own Checker to [`ux/feature-ux-rules.md`](ux/feature-ux-rules.md).
 
 ---
 

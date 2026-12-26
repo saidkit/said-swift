@@ -2,12 +2,12 @@
 
 Durable, per-surface UX contracts — the *shape* a surface must have (window chrome, panes,
 fields, columns, actions, menu structure, and empty / loading / error / permission states),
-independent of visual styling. Cited from feature specs and task `Reading list` / `Refs`.
+independent of visual styling. Cited from a feature spec's Sources and from tasks.
 
 ## Why separate from feature specs
 
 A feature spec says *what* a feature does; a UX shape spec says *how a surface is laid out* —
-reused across features and evaluated mechanically. Keeping them apart lets `/said:review-ux`
+reused across features and evaluated mechanically. Keeping them apart lets a reviewer
 check a surface against a stable contract and `/said:uxtoc` outline a spec for fast iteration.
 
 ## Files (author per your product)
