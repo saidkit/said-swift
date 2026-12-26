@@ -31,7 +31,7 @@ Replace the lane's copies of `ADR-SWIFT-S01`, `-S08`, `-S09` and `-S11` with the
 
 1. **Write `docs/process-said.md`** from `R`'s file. Its first part, "The process in brief", is copied as it stands. Its sections below that hold the lines this step moves; where the lane changed one of them, the lane's wording moves, not `R`'s.
 2. **Move these lines out of `CLAUDE.md`**, whole, into `docs/process-said.md` (the manifest; C2 reads the same list):
-   - the sentence "Single-lane work is `said!`; `flow!` is for a feature spanning …" in the `## Lane` prose;
+   - the sentence "Single-lane work is `said!`; `flow!` is for a feature spanning …" (or with the macros' later names, `said!!` and `flow!!`) in the `## Lane` prose;
    - the rows "Feature spec template" and "Editing a specific feature" of Implementation References;
    - the lines "Feature development →" and "New feature →" of Context Loading Strategy;
    - the row "Feature specs" of Navigation Map;
@@ -92,7 +92,7 @@ while IFS= read -r m; do
   if grep -qF -- "$m" "$C"; then echo "still in CLAUDE.md: $m"; N=$((N+1)); else echo "out of CLAUDE.md: $m"; fi
   if grep -qF -- "$m" "$P"; then echo "in process-said.md: $m"; else echo "missing from process-said.md: $m"; N=$((N+1)); fi
 done <<'MOVED'
-Single-lane work is `said!`
+Single-lane work is `said!
 | Feature spec template |
 | Editing a specific feature |
 - Feature development →
