@@ -7,7 +7,7 @@ The releases of this Swift / AppKit macOS SAID starter, newest first. A cloned p
 Upgrade an existing lane with `upgrade/said-swift-0.5.0.md` (read-only checks C1-C4, no engine script). Needs the said plugin 1.0.0 or later.
 
 - `docs/features/template.md`: the short spec: Purpose, Non-goals, Sources, and Requirements, each with its acceptance lines; `**Surface:**` is written only where a feature differs from the lane's. The older sections are gone; the prompts on windows, states, keys, permissions, settings and entitlements are now hints under Requirements.
-- `docs/features/template-tasks.md`: the short task: an outcome title, Status, Covers, Why, Decisions, Acceptance, then `### Fix` and `### Notes` at the close, and the `## Debrief close` footer. `Priority`, `Refs`, Problem, Approach, Reading list, Deviations, Gotchas, Out of scope and the summary table are gone; entries already written stay as they are. The platform-specific close notes stay. A task held on the operator's question carries the question with its options and may be built ahead; an answer lifts only the question it names.
+- `docs/features/template-tasks.md`: the short task: an outcome title, Status, Covers, Why, Decisions, Acceptance, then `### Fix` and `### Notes` at the close, and the `## Debrief close` footer. `Priority`, `Refs`, Problem, Approach, Reading list, Deviations, Gotchas, Out of scope and the summary table are gone; entries already written stay as they are. The platform-specific close notes stay. A task held on the operator's question carries the question with its options and may be built ahead; an answer lifts only the question it names. The close heading stands in a comment: a log copied from the template no longer shows as closed.
 - `docs/features/README.md`: the `/said:add-task` line shows `[bug] [lane=<LANE>]`, with no priority.
 - `docs/process-said.md`, the same file in every SAID starter: a closing task writes its own log entry, and the spec is made true at the debrief; a held task built ahead is committed when its checks pass and again at its close; tests may be written before or after the code, each able to fail; `/said:review-ux` runs once a feature, before `/said:review-qa`, and at a task's close only where the task asks for it; `/said:review-qa` runs the checklist rows that name a command; the debrief is short.
 - `docs/qa/feature-ux-checklist.md`, `docs/conventions.md`, `docs/ux/README.md`: the UX checklist is checked by hand; the said plugin runs no Checker on it, though these pages said that `/said:review-ux` does. The rules do not change.
@@ -15,6 +15,7 @@ Upgrade an existing lane with `upgrade/said-swift-0.5.0.md` (read-only checks C1
 - `docs/adr/ADR-SWIFT-S04-versions-and-upgrades.md`: the stamp rule is stated in words, where it named a record that only the plugin's own repo holds.
 - `CLAUDE.md`: `SAID.version:` is said@1.0.0.
 - `upgrade/said-swift-0.5.0.md` (new): the playbook for a lane on 0.4.2 or 0.4.3, checks C1-C4.
+- `upgrade/said-swift-0.3.0.md`, corrected: C2 finds the moved line under both names of the macro. What the steps ask is unchanged.
 
 ## said-swift@0.4.3 - 2026-12-17
 
