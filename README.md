@@ -72,7 +72,7 @@ Gate definitions live in [`docs/qa/feature-qa-checklist.md`](docs/qa/feature-qa-
 
 ## Workflow
 
-The development process is a file `CLAUDE.md` imports from its `## Process` section (ADR-SWIFT-S01). The starter ships the SAID process as `docs/process-<id>.md`, its import left as a TODO: feature work runs the SAID phases over this spine — Scope, Act, Inspect, Debrief — via the `said:` plugin. To run it, replace the TODO with the live import line; to run another process, write its own `docs/process-<id>.md` and import that.
+The development process is a file `CLAUDE.md` imports from its `## Process` section (ADR-SWIFT-S01). The starter ships the SAID process as `docs/process-<id>.md`, its import left as a TODO: feature work runs the SAID phases over this spine — Scope, Act, Inspect, Debrief — via the `said:` plugin. A project replaces the TODO with the live import line at setup (`/said:setup --fix`); to run another process, it writes its own `docs/process-<id>.md` and imports that.
 
 ## After cloning
 

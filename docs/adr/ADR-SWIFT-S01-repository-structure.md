@@ -5,6 +5,7 @@
 **Class:** System (portable across Swift / macOS app projects)
 **Amended:** 2026-12-14 (said-swift 0.3.0: the logic package `<Product>Core/`, rule 10; the process imported by `CLAUDE.md`)
 **Amended:** 2026-12-15 (said-swift 0.4.0: the process's own rules in a `## Process rules` section; the starter leaves the import as a TODO)
+**Amended:** 2026-12-27 (said-swift 0.5.1: the starter ships the import as a TODO that a project replaces at setup; of the said skills only `/said:setup` checks `## Process`)
 
 ## Problem
 
@@ -105,8 +106,8 @@ Do **not** reach for a multi-module split beyond the logic package as the starti
 
 The repo's development process (how work is planned, built, checked and closed) is not written into `CLAUDE.md`. It lives in one file, `docs/process-<id>.md`, which `CLAUDE.md` imports from its `## Process` section. The starter ships `docs/process-said.md` and leaves the import line as a TODO, `<!--TODO: @docs/process-<id>.md-->`; a repo built from it writes the live line of the process it runs.
 
-- **The section.** `## Process` names the process in words and holds at most one live import line, `@docs/process-<id>.md`. It sits after `## Earned rules`.
-- **Switching it off.** The import is put in an HTML comment, `<!-- @docs/process-<id>.md -->`; Claude Code does not expand an import inside one. That is a checked fact, not a documented one; the starter's `upgrade/import-off-check.sh` checks it. If the comment ever expands, the import goes in a code span instead (`` `@docs/process-<id>.md` ``), which is documented as not expanded.
+- **The section.** `## Process` names the process in words and holds one live import line, `@docs/process-<id>.md`; the starter ships a TODO in its place, and a project replaces it at setup. It sits after `## Earned rules`.
+- **The TODO.** The starter ships the import in an HTML comment, `<!--TODO: @docs/process-<id>.md-->`, and a project replaces it with the live line at setup (`/said:setup --fix`); without a live import `/said:setup` reports a BLOCKER. Claude Code does not expand an import inside a comment. That is a checked fact, not a documented one; the starter's `upgrade/import-off-check.sh` checks it. If the comment ever expands, the import goes in a code span instead (`` `@docs/process-<id>.md` ``), which is documented as not expanded.
 - **Changing it.** Write `docs/process-<other>.md`, then point the import line at it and change the section's first line. The old file may stay in the repo, not imported.
 - **What a process file holds:**
   - the process id and the skills or agents that run it;
@@ -122,7 +123,7 @@ The repo's development process (how work is planned, built, checked and closed) 
   - an earned rule (those stay in `CLAUDE.md`);
   - anything a script parses.
 - **What stays in `CLAUDE.md`**, whatever the process: `## Lane` and `## Earned rules`, because the engine's scripts read them there and do not follow imports; the stack's commands, references and gates; and the project part with `## Hard constraints`.
-- **The file is the repo's own.** A starter or plugin ships one only as a starting copy; the repo edits it. No said skill reads `## Process`; the skills run on a repo whatever it says.
+- **The file is the repo's own.** A starter or plugin ships one only as a starting copy; the repo edits it. Of the said skills only `/said:setup` checks `## Process`. `/said:impl` reads the commit rule there when `R-COMMIT-01` points to it, and commits nothing when no process is on. The other skills run on a repo whatever it says.
 
 ## Out of scope
 
