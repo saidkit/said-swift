@@ -2,6 +2,19 @@
 
 The releases of this Swift / AppKit macOS SAID starter, newest first. A cloned project records which release it is based on in its `## Lane` block (`SAID.starter:`); this file says what each release is. Versions follow [semver](https://semver.org/).
 
+## said-swift@0.5.1 - 2026-12-27
+
+Upgrade an existing lane with `upgrade/said-swift-0.5.1.md` (read-only checks C1-C4; C1 runs the said plugin's setup check). It needs said 1.0.1 or later; walk the plugin's own playbook `said-1.0.1` first.
+
+- `CLAUDE.md`: the comment under `## Process` no longer offers to switch the process off. The starter still ships the import as a TODO; a project replaces it with the live line at setup (`/said:setup --fix`). Until then `/said:setup` reports a BLOCKER, in a fresh copy of this starter too.
+- `CLAUDE.md`: `SAID.version: said@1.0.1`.
+- `README.md`: the Workflow section says that a project replaces the TODO at setup; it read as a choice.
+- `README.md`: "After cloning" has a step that switches the process on.
+- ADR-SWIFT-S01: `## Process` holds one live import line, no longer "at most one"; the item on switching the process off is now about the TODO the starter ships. Of the said skills only `/said:setup` checks the section; `/said:impl`, `/said:said` and `/said:debrief` read the commit rule there when `R-COMMIT-01` points to it, and commit nothing when no process is on.
+- `upgrade/said-swift-0.5.1.md`: the playbook for a lane on 0.5.0, checks C1-C4. A lane that runs a process takes the changed words; a lane with no live import adds the line.
+- The playbooks 0.3.0 and 0.4.0 stay as released. Where they say that a lane can switch its process off, or that no said skill reads `## Process`, this release replaces them.
+- No `Makefile` target, script, lint rule or stencil changed.
+
 ## said-swift@0.5.0 - 2026-12-26
 
 Upgrade an existing lane with `upgrade/said-swift-0.5.0.md` (read-only checks C1-C4, no engine script). Needs the said plugin 1.0.0 or later.
