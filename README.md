@@ -82,7 +82,8 @@ The development process is a file `CLAUDE.md` imports from its `## Process` sect
 4. Copy `stencils/Build Configs/Project-Base.xcconfig` into `<APP_SOURCES>/Build Configs/` and settle `MACOSX_DEPLOYMENT_TARGET` — `@Observable` needs macOS 14+, and swapping the observation mechanism across a built UI is expensive (`conventions.md`).
 5. `brew bundle` then `make install-hooks`, and run `make doctor` to confirm.
 6. Fill in `docs/idea.md`, `docs/vision.md`, and the **project-specific section** at the bottom of `CLAUDE.md`, with its `## Hard constraints`.
-7. Read `CLAUDE.md`, then `docs/adr/README.md` for the decision landscape.
+7. **Switch the process on:** run `/said:setup --fix` (the `said` plugin 1.0.1 or later). It offers `docs/process-said.md` or a process file of your own, and on your yes writes the import line in place of the TODO under `## Process` in `CLAUDE.md`. Until then `/said:setup` reports a BLOCKER.
+8. Read `CLAUDE.md`, then `docs/adr/README.md` for the decision landscape.
 
 ## Divergence
 
