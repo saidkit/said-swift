@@ -26,8 +26,8 @@
      settings key, entitlement or `Info.plist` key: which and why (for the last two `R-GATE-SIGN` applies). A limit
      (main-thread time, data volume, launch time) is a requirement with its number. The rules of
      `docs/qa/feature-ux-checklist.md` for the surface's shape hold for every UI requirement and are not repeated here. -->
-- **R1 - [What is true once this is built, on which surfaces, with the rule that governs it, if any.]**
+- **REQ-PROJ01-01-list-has-a-search - [What is true once this is built, on which surfaces, with the rule that governs it, if any.]**
   - [ ] [On surface A the user does X and sees Y; surface B, the command, prints Z.]
   - [ ] [The near miss: what must not happen.]
-- **R2 - [The next end state, and where it shows.]**
+- **REQ-PROJ01-02-list-shows-the-owner - [The next end state, and where it shows.]**
   - [ ] [How a reader of this line alone checks it.]
