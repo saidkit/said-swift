@@ -44,7 +44,7 @@ Start with **this file only**. Then load deeper context by task — see **Implem
 | Coding conventions (how-to, code patterns) | `docs/conventions.md` |
 | Architecture overview | `docs/vision.md` |
 | Surface UX shape | `docs/ux/README.md` |
-| Surface UX review gate | `docs/qa/feature-ux-checklist.md` |
+| Surface UX checklist, checked by hand | `docs/qa/feature-ux-checklist.md` |
 | Quality-gate definitions (`R-GATE-*`) | `docs/qa/feature-qa-checklist.md` |
 | Which gate runs when / adding a gate / tool conflicts | `docs/adr/ADR-SWIFT-S11-quality-gates.md` |
 
@@ -75,7 +75,7 @@ Start with **this file only**. Then load deeper context by task — see **Implem
   - `process-<id>.md` - the process this repo runs, imported by `CLAUDE.md` § Process
   - `adr/ADR-SWIFT-SXX-topic.md` - STARTER ADRs, the portable said-swift spine; `adr/ADR-SWIFT-0XX-topic.md` - project ADRs, this product (none ship with the template)
   - `features/` - the process's specs, task logs and templates (§ Process): read `README.md` for structure reference
-  - `qa/feature-qa-checklist.md` - `R-GATE-*` definitions (the only place `verify:` lives); `qa/feature-ux-checklist.md` - the per-surface UX gate
+  - `qa/feature-qa-checklist.md` - `R-GATE-*` definitions (the only place `verify:` lives); `qa/feature-ux-checklist.md` - the per-surface UX checklist, checked by hand
   - `ux/` - UX shape specs (shell, menubar, settings, lists, errors)
   - `working/<id>/` - the process's working folder (SAID: per feature), never cited from a task body
 
