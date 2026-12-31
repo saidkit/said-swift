@@ -33,7 +33,7 @@ Full rationale: [ADR-SWIFT-S02](adr/ADR-SWIFT-S02-app-stack.md).
 > `@Observable` with explicit change callbacks throughout — retrofitting the observation
 > mechanism across a built UI is expensive, so settle `MACOSX_DEPLOYMENT_TARGET` in
 > `Project-Base.xcconfig` first (`stencils/` carries a starting file). Record the choice as a
-> project ADR; the examples here take the 14+ path because it is the recommendation, not
+> ADR of the lane's own; the examples here take the 14+ path because it is the recommendation, not
 > because it is decided for you.
 
 ---

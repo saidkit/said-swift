@@ -2,12 +2,12 @@
 
 Point-in-time records of **why** a non-obvious decision was made. ADRs are history, not live state — read the relevant one when working in that area; **don't preload all of them**, and verify against the actual code (an ADR may have been superseded).
 
-Two classes live here:
+Two kinds live here:
 
-- **STARTER ADRs** (`ADR-SWIFT-S0x`) - cross-cutting decisions **portable across Swift / macOS app projects** (repo anatomy, stack, patterns, build chain). These are the said-swift template spine and ship with the template.
-- **Project ADRs** (`ADR-SWIFT-00x`) - decisions specific to *your* product. They instantiate or override the STARTER ADRs. **The template ships none** - the first one you write is yours.
+- **STARTER ADRs** (`ADR-SWIFT-S0x`) came with the starter: cross-cutting decisions **portable across Swift / macOS app projects** (repo anatomy, stack, patterns, build chain).
+- **The lane's own ADRs** (`ADR-<LANE>-00x`) are the decisions of *this* project. The starter ships none: the first one is yours. `<LANE>` is the id of the lane, the one in `SAID.adr-prefix:`.
 
-## Quick Reference
+## Quick Reference: the STARTER ADRs
 
 | Load this | When you need to |
 |---|---|
@@ -26,7 +26,7 @@ Two classes live here:
 
 ## Index
 
-### STARTER (template spine - portable)
+### STARTER ADRs
 
 | ADR | Topic |
 |---|---|
@@ -43,11 +43,11 @@ Two classes live here:
 | ADR-SWIFT-S11-quality-gates.md | Quality gates (tiering by feedback cost; both git hooks; one owner per concern, asserted) |
 | ADR-SWIFT-S12-release-procedure.md | The release procedure (the repo's own release, not the app's: tag, landing branch, who pushes, done) |
 
-### Project (your product)
+### The lane's own ADRs
 
-<!-- Add a row per project ADR as you write them: ADR-SWIFT-001, -002, … -->
-
-_None yet — the template ships no project ADRs._
+| ADR | Topic |
+|-----|-------|
+<!-- One row for each ADR-<LANE>-00x. -->
 
 ### Relationships
 
@@ -63,13 +63,13 @@ _None yet — the template ships no project ADRs._
 ## Naming
 
 - **ADR-SWIFT-S0x** - STARTER ADR. Portable across Swift / macOS app projects. Changing one is a template-level decision, and diverging from the shipped text means your copy has forked from the template.
-- **ADR-SWIFT-00x** — Project ADR. Specific to your product.
+- **ADR-<LANE>-00x** — the lane's own decision, never named after the starter.
 
 ## Creating a new ADR
 
-1. Propose the next sequential number (separate sequences for system and project ADRs).
+1. A new ADR is the lane's own: take the next number of `ADR-<LANE>-`. Its numbers are separate from the STARTER ADRs'.
 2. Use [`template.md`](template.md).
 3. Create an ADR when the decision **affects multiple features or is hard to reverse**. Record the decision and its *why*; link the feature / working notes that drove it.
 4. **Cross-reference** related ADRs in the Relationships section.
-5. **After landing:** add a row to the Index (and Quick Reference) and update Relationships. Don't list an ADR file that doesn't exist (**no dangling pointers**).
-6. A project ADR that contradicts a system ADR must say so explicitly and say why — silent divergence is how a template stops being one.
+5. **After landing:** add a row to the lane's own table in the Index and update Relationships. Don't list an ADR file that doesn't exist (**no dangling pointers**).
+6. **A STARTER ADR is not edited.** When the lane decides otherwise, write its own ADR and name in it the STARTER ADR it departs from.

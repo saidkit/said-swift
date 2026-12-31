@@ -94,5 +94,5 @@ Under App Sandbox these paths become container-relative and a user-chosen config
 - **Service seam:** [ADR-SWIFT-S06](ADR-SWIFT-S06-pure-service-modules.md) — the typed `SettingsService` facade.
 - **Injection:** [ADR-SWIFT-S05](ADR-SWIFT-S05-dependency-injection.md) rule 9 — why `UserDefaults.standard` is not read from features.
 - **Repository layout:** [ADR-SWIFT-S01](ADR-SWIFT-S01-repository-structure.md) — the *repo*, as distinct from the installed footprint.
-- **Instance:** record your product's concrete three-store layout as a project ADR (`ADR-SWIFT-00x`) and link it here.
+- **Instance:** record your product's concrete three-store layout as the lane's own ADR (`ADR-<LANE>-00x`) that names this one.
 - **Conventions:** [`../conventions.md`](../conventions.md).

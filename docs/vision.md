@@ -38,4 +38,4 @@ behind a composition root and system frameworks behind service contracts.
 ## Architecture Decisions
 
 See [`docs/adr/README.md`](adr/README.md) - STARTER ADRs (`ADR-SWIFT-S0x`, the portable
-said-swift spine) and project ADRs (`ADR-SWIFT-00x`, yours).
+said-swift spine) and the lane's own ADRs (`ADR-<LANE>-00x`, yours).

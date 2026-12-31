@@ -87,4 +87,4 @@ The development process is a file `CLAUDE.md` imports from its `## Process` sect
 
 ## Divergence
 
-The `ADR-SWIFT-S0x` files are the template. If you edit one, your copy has forked - record *why* in a project ADR (`ADR-SWIFT-00x`) that names the STARTER ADR it overrides. Silent divergence is how a template stops being one.
+The `ADR-SWIFT-S0x` files came with the starter and are not edited. When your lane decides otherwise, record *why* in its own ADR (`ADR-<LANE>-00x`) that names the STARTER ADR it departs from.

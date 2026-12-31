@@ -13,7 +13,7 @@ SAID lane definition. Every path below is relative to this lane's root.
 - SAID.task-log:     docs/features/<id>.tasks.md
 - SAID.working:      docs/working/<id>/
 - SAID.id-shape:     <FEAT>-<NN>
-- SAID.adr-prefix:   ADR-SWIFT-*
+- SAID.adr-prefix:   ADR-<LANE>-*
 - SAID.surface:      native
 - SAID.reviewers:    [native-build]
 - SAID.commands:     make ci
@@ -31,7 +31,7 @@ Start with **this file only**. Then load deeper context by task — see **Implem
 
 | Creating / Changing… | Read First |
 |---|---|
-| ADR landscape (index, relationships, naming) | `docs/adr/README.md` |
+| ADR landscape (the starter's records, the lane's own, naming) | `docs/adr/README.md` |
 | Repo structure / where code goes | `docs/adr/ADR-SWIFT-S01-repository-structure.md` |
 | Stack (Swift version, AppKit vs SwiftUI, dependencies) | `docs/adr/ADR-SWIFT-S02-app-stack.md` |
 | Feature internals (Views / State / Services, MainActor boundary) | `docs/adr/ADR-SWIFT-S03-feature-structure.md` |
@@ -73,7 +73,8 @@ Start with **this file only**. Then load deeper context by task — see **Implem
   - `vision.md` - technical architecture (what)
   - `conventions.md` - code patterns (how)
   - `process-<id>.md` - the process this repo runs, imported by `CLAUDE.md` § Process
-  - `adr/ADR-SWIFT-SXX-topic.md` - STARTER ADRs, the portable said-swift spine; `adr/ADR-SWIFT-0XX-topic.md` - project ADRs, this product (none ship with the template)
+  - `adr/ADR-SWIFT-SXX-topic.md` - STARTER ADRs, came with the starter
+  - `adr/ADR-<LANE>-00x-topic.md` - the lane's own ADRs
   - `features/` - the process's specs, task logs and templates (§ Process): read `README.md` for structure reference
   - `qa/feature-qa-checklist.md` - `R-GATE-*` definitions (the only place `verify:` lives); `qa/feature-ux-checklist.md` - the per-surface UX checklist, checked by hand
   - `ux/` - UX shape specs (shell, menubar, settings, lists, errors)
@@ -89,7 +90,7 @@ Start with **this file only**. Then load deeper context by task — see **Implem
 | Shared UI | `<Product>/UI/` | extracting cross-feature views |
 | Build settings | `<Product>/Build Configs/*.xcconfig` | any build/signing change |
 | Entitlements / Info.plist | `<Product>/Supporting/` | capabilities, URL schemes, permissions |
-| ADRs | `docs/adr/` | an architectural decision |
+| ADRs | `docs/adr/ADR-<LANE>-XXX-topic.md` | an architectural decision |
 
 ## Development Commands
 

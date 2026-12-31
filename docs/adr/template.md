@@ -1,8 +1,7 @@
-# ADR-SWIFT-XXX: [Decision Title]
+# ADR-<LANE>-XXX: [Decision Title]
 
 **Date:** YYYY-MM-DD
-**Status:** Proposed | Accepted | Rejected | Deprecated | Superseded by ADR-SWIFT-XXX
-**Class:** System (portable across Swift / macOS app projects) | Project (this product)
+**Status:** Proposed | Accepted | Rejected | Deprecated | Superseded by ADR-<LANE>-XXX
 **Context:** [feature-id / working-notes that drove this]
 
 ## Problem
@@ -47,7 +46,7 @@
 ## Related
 
 - **[Relationship]:** [ADR-SWIFT-SXX](ADR-SWIFT-SXX-topic.md) — [how they relate]
-- **Instance / Overrides:** [project ADR that instantiates or contradicts this, if any]
+- **Instance / Overrides:** [the lane's own ADR that instantiates or departs from this, if any]
 - **Conventions:** [`../conventions.md`](../conventions.md)
 
 ---
