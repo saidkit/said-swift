@@ -2,6 +2,19 @@
 
 The releases of this Swift / AppKit macOS SAID starter, newest first. A cloned project records which release it is based on in its `## Lane` block (`SAID.starter:`); this file says what each release is. Versions follow [semver](https://semver.org/).
 
+## said-swift@0.7.0 - 2026-12-31
+
+Playbook: `upgrade/said-swift-0.7.0.md` (rollout `said-swift-0.7.0`). It needs said 1.6.0 or later. A lane whose own records carry the starter's name renames them; said 1.6.0 blocks it until then.
+
+- `CLAUDE.md`: `SAID.adr-prefix: ADR-<LANE>-*`; the lines on where records lie name the two kinds apart.
+- `docs/adr/README.md`, `docs/adr/template.md`: the starter's records (`ADR-SWIFT-S<NN>`) and the lane's own (`ADR-<LANE>-<NNN>`) are told apart.
+- `docs/features/template.md`: `<LANE>` stands where the starter's name stood.
+- `CLAUDE.md`: the surface UX checklist is checked by hand.
+- `docs/features/template.md`: a requirement carries the line `Breaks when:`, with what a person sees when it does not hold. Said 1.4.6 and later write it.
+- `README.md`, `docs/conventions.md`, `docs/vision.md`, ADR-SWIFT-S08: a decision of the project goes into the lane's own record.
+- `stencils/`: the release build config names no team and no record in its comment.
+- `upgrade/said-swift-0.7.0.md` (new): the walk that renames a project's own records, checks C1 to C6.
+
 ## said-swift@0.6.0 - 2026-12-29
 
 Playbook: `upgrade/said-swift-0.6.0.md` (rollout `said-swift-0.6.0`). It needs said 1.3.0 or later.
