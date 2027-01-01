@@ -4,6 +4,7 @@
 
 # ⚠ Must match APP_SOURCES, TEST_SOURCES, CORE_SOURCES, CORE_TESTS, UI_SOURCES and UI_TESTS in the Makefile.
 # A path that does not exist makes `swiftlint` lint zero files and pass vacuously — `make doctor` checks the agreement.
+# Any other folder with Swift goes here AND in the Makefile's EXTRA_SOURCES — `make lint` fails on a file left out.
 included:
   - MyApp
   - MyAppTests
@@ -16,6 +17,7 @@ excluded:
   - .build
   - DerivedData
   - Pods
+  - stencils                      # the starter's templates, not this project's code
 
 opt_in_rules:
   - array_init

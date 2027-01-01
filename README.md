@@ -78,7 +78,7 @@ The development process is a file `CLAUDE.md` imports from its `## Process` sect
 ## After cloning
 
 1. Set the **Project seam** block at the top of the `Makefile` — `APP_NAME`, `APP_ROOT`.
-2. Set `included:` in `.swiftlint.yml` to the same path as `APP_SOURCES`. **They must agree** — a stale path lints zero files and passes vacuously.
+2. Set `included:` in `.swiftlint.yml` to the same path as `APP_SOURCES`. **They must agree** — a stale path lints zero files and passes vacuously. Any other folder with Swift goes into `included:` and into `EXTRA_SOURCES` in the `Makefile`; `make lint` fails on a Swift file left out.
 3. Create the Xcode project with the ADR-SWIFT-S01 layout, and put every build setting in `Build Configs/*.xcconfig` from the first commit — retrofitting settings out of `project.pbxproj` later is miserable.
 4. Copy `stencils/Build Configs/Project-Base.xcconfig` into `<APP_SOURCES>/Build Configs/` and settle `MACOSX_DEPLOYMENT_TARGET` — `@Observable` needs macOS 14+, and swapping the observation mechanism across a built UI is expensive (`conventions.md`).
 5. `brew bundle` then `make install-hooks`, and run `make doctor` to confirm.

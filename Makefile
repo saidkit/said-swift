@@ -35,6 +35,11 @@ UI_NAME       ?= $(APP_NAME)UI
 UI_ROOT       ?= $(APP_ROOT)/$(UI_NAME)
 UI_SOURCES    ?= $(UI_ROOT)/Sources/$(UI_NAME)
 UI_TESTS      ?= $(UI_ROOT)/Tests/$(APP_NAME)ViewTests
+# Any other Swift of the project: a second app target, an extension, one more package. Folders
+# or files, separated by spaces; of a package name Package.swift, Sources and Tests, never its
+# root (.build is in it). List the same folders in .swiftlint.yml `included:`; `make lint`
+# fails on a Swift file that is in neither.
+EXTRA_SOURCES ?=
 
 # Hardened-runtime exceptions this project has justified IN WRITING (ADR-SWIFT-S10).
 # Empty by default: R-GATE-HARDENING fails on any exception not listed here. Add a key
@@ -64,7 +69,8 @@ FORMAT_PATHS  := "$(APP_SOURCES)" $(shell [ -d "$(TEST_SOURCES)" ] && echo '"$(T
                  $(shell [ -f "$(CORE_ROOT)/Package.swift" ] && echo '"$(CORE_ROOT)/Package.swift" "$(CORE_SOURCES)"') \
                  $(shell [ -d "$(CORE_TESTS)" ] && echo '"$(CORE_TESTS)"') \
                  $(shell [ -f "$(UI_ROOT)/Package.swift" ] && echo '"$(UI_ROOT)/Package.swift" "$(UI_SOURCES)"') \
-                 $(shell [ -d "$(UI_TESTS)" ] && echo '"$(UI_TESTS)"')
+                 $(shell [ -d "$(UI_TESTS)" ] && echo '"$(UI_TESTS)"') \
+                 $(foreach p,$(EXTRA_SOURCES),"$(p)")
 # The logic package must stay free of UI frameworks. SwiftPM cannot forbid an import, so
 # `make core-boundary` greps for one (attribute, access-level and `import struct` forms too).
 CORE_FORBIDDEN_IMPORT := ^[[:space:]]*(@[A-Za-z_]+[[:space:]]+)*((public|package|internal|fileprivate|private)[[:space:]]+)?import[[:space:]]+((typealias|struct|class|enum|protocol|let|var|func)[[:space:]]+)?(AppKit|SwiftUI|Cocoa)([^A-Za-z0-9_]|$$)
@@ -78,7 +84,7 @@ DANGEROUS_ENTITLEMENTS := \
   com.apple.security.cs.disable-executable-page-protection
 
 .DEFAULT_GOAL := help
-.PHONY: help doctor build clean test unit unit-one unit-ui unit-ui-one core-boundary guard-core guard-ui lint format format-check validate sign-check hardening \
+.PHONY: help doctor build clean test unit unit-one unit-ui unit-ui-one core-boundary guard-core guard-ui guard-scope lint format format-check validate sign-check hardening \
         pre-commit ci scan scan-secrets scan-deadcode tooling-check install-hooks release \
         guard-workspace guard-bundle
 
@@ -195,8 +201,12 @@ test: guard-workspace
 	xcodebuild -workspace "$(WORKSPACE)" -scheme "$(SCHEME)" \
 	           -configuration $(CONFIGURATION) -derivedDataPath "$(DERIVED_DATA)" test
 
-## lint: SwiftLint, warnings as errors — R-GATE-LINT
-lint:
+# A Swift file outside both tools' scope would pass both gates unread.
+guard-scope:
+	@./scripts/swift-scope.sh $(FORMAT_PATHS)
+
+## lint: SwiftLint, warnings as errors; fails on a Swift file no gate reads — R-GATE-LINT
+lint: guard-scope
 	@if [ -d "$(APP_SOURCES)" ]; then \
 	  $(SWIFTLINT) lint --strict --config .swiftlint.yml; \
 	else echo "no Swift sources at $(APP_SOURCES) yet — R-GATE-LINT vacuous, say so in ### Fix"; fi
