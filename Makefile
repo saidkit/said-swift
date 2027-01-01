@@ -16,7 +16,7 @@ SHELL := /bin/bash
 
 # ---- Project seam -----------------------------------------------------------
 # These are the only lines a consuming project edits. Everything below is generic.
-APP_NAME      ?= MyApp
+APP_NAME      ?= Acme
 APP_ROOT      ?= .
 APP_SOURCES   ?= $(APP_ROOT)/$(APP_NAME)
 WORKSPACE     ?= $(APP_ROOT)/$(APP_NAME).xcworkspace

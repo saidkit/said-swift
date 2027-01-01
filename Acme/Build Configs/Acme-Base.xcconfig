@@ -1,0 +1,9 @@
+#include "Project-Base.xcconfig"
+
+PRODUCT_NAME = Acme
+PRODUCT_BUNDLE_IDENTIFIER = com.example.Acme
+INFOPLIST_FILE = Acme/Supporting/Info.plist
+CODE_SIGN_ENTITLEMENTS = Acme/Supporting/Acme.entitlements
+CODE_SIGN_STYLE = Manual
+SWIFT_OBJC_BRIDGING_HEADER =
+COMBINE_HIDPI_IMAGES = YES

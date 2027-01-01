@@ -5,12 +5,12 @@
 # ⚠ Must match APP_SOURCES, TEST_SOURCES, CORE_SOURCES, CORE_TESTS, UI_SOURCES and UI_TESTS in the Makefile.
 # A path that does not exist makes `swiftlint` lint zero files and pass vacuously — `make doctor` checks the agreement.
 included:
-  - MyApp
-  - MyAppTests
-  - MyAppCore/Sources/MyAppCore
-  - MyAppCore/Tests/MyAppCoreTests
-  - MyAppUI/Sources/MyAppUI
-  - MyAppUI/Tests/MyAppViewTests
+  - Acme
+  - AcmeTests
+  - AcmeCore/Sources/AcmeCore
+  - AcmeCore/Tests/AcmeCoreTests
+  - AcmeUI/Sources/AcmeUI
+  - AcmeUI/Tests/AcmeViewTests
 
 excluded:
   - .build

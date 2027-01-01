@@ -1,0 +1,210 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		B3000001 /* AcmeCore in Frameworks */ = {isa = PBXBuildFile; productRef = B2000001 /* AcmeCore */; };
+		B3000002 /* AcmeUI in Frameworks */ = {isa = PBXBuildFile; productRef = B2000002 /* AcmeUI */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		A1000001 /* Acme */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (A1000003); explicitFileTypes = {}; explicitFolders = (); path = Acme; sourceTree = "<group>"; };
+		A1000002 /* AcmeTests */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = AcmeTests; sourceTree = "<group>"; };
+/* End PBXFileSystemSynchronizedRootGroup section */
+
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		A1000003 = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				"Supporting/Info.plist",
+				"Supporting/Acme.entitlements",
+				"Build Configs/Project-Base.xcconfig",
+				"Build Configs/Acme-Base.xcconfig",
+				"Build Configs/Acme-Debug.xcconfig",
+				"Build Configs/Acme-Release.xcconfig",
+			);
+			target = A5000001;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
+
+/* Begin PBXFileReference section */
+		A2000001 /* Acme.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Acme.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A2000002 /* AcmeTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = AcmeTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		A2000010 /* Project-Base.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = "Project-Base.xcconfig"; path = "Acme/Build Configs/Project-Base.xcconfig"; sourceTree = "<group>"; };
+		A2000011 /* Acme-Base.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = "Acme-Base.xcconfig"; path = "Acme/Build Configs/Acme-Base.xcconfig"; sourceTree = "<group>"; };
+		A2000012 /* Acme-Debug.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = "Acme-Debug.xcconfig"; path = "Acme/Build Configs/Acme-Debug.xcconfig"; sourceTree = "<group>"; };
+		A2000013 /* Acme-Release.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = "Acme-Release.xcconfig"; path = "Acme/Build Configs/Acme-Release.xcconfig"; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		A3000001 = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (B3000001 /* AcmeCore in Frameworks */, B3000002 /* AcmeUI in Frameworks */); runOnlyForDeploymentPostprocessing = 0; };
+		A3000002 = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		A4000000 = {
+			isa = PBXGroup;
+			children = (
+				A4000010 /* Build Configs */,
+				A1000001 /* Acme */,
+				A1000002 /* AcmeTests */,
+				A4000001 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		A4000001 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				A2000001 /* Acme.app */,
+				A2000002 /* AcmeTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		A4000010 /* Build Configs */ = {
+			isa = PBXGroup;
+			children = (
+				A2000010 /* Project-Base.xcconfig */,
+				A2000011 /* Acme-Base.xcconfig */,
+				A2000012 /* Acme-Debug.xcconfig */,
+				A2000013 /* Acme-Release.xcconfig */,
+			);
+			name = "Build Configs";
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		A5000001 /* Acme */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A6000001;
+			buildPhases = (
+				A7000001,
+				A3000001,
+				A8000001,
+			);
+			buildRules = ();
+			dependencies = ();
+			fileSystemSynchronizedGroups = (A1000001);
+			name = Acme;
+			packageProductDependencies = (B2000001 /* AcmeCore */, B2000002 /* AcmeUI */);
+			productName = Acme;
+			productReference = A2000001;
+			productType = "com.apple.product-type.application";
+		};
+		A5000002 /* AcmeTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A6000002;
+			buildPhases = (
+				A7000002,
+				A3000002,
+			);
+			buildRules = ();
+			dependencies = (A9000001);
+			fileSystemSynchronizedGroups = (A1000002);
+			name = AcmeTests;
+			productName = AcmeTests;
+			productReference = A2000002;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		A0000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 2660;
+				LastUpgradeCheck = 2660;
+				TargetAttributes = {
+					A5000001 = { CreatedOnToolsVersion = 26.6; };
+					A5000002 = { CreatedOnToolsVersion = 26.6; TestTargetID = A5000001; };
+				};
+			};
+			buildConfigurationList = A6000000;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (en, Base);
+			mainGroup = A4000000;
+			packageReferences = (B1000001 /* XCLocalSwiftPackageReference "AcmeCore" */, B1000002 /* XCLocalSwiftPackageReference "AcmeUI" */);
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = A4000001;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (A5000001, A5000002);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		A8000001 = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		A7000001 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		A7000002 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		A9000001 = {isa = PBXTargetDependency; target = A5000001; targetProxy = A9000002; };
+/* End PBXTargetDependency section */
+
+/* Begin PBXContainerItemProxy section */
+		A9000002 = {isa = PBXContainerItemProxy; containerPortal = A0000001; proxyType = 1; remoteGlobalIDString = A5000001; remoteInfo = Acme; };
+/* End PBXContainerItemProxy section */
+
+/* Begin XCBuildConfiguration section */
+		A6000010 /* Debug */ = { isa = XCBuildConfiguration; baseConfigurationReference = A2000010; buildSettings = { }; name = Debug; };
+		A6000011 /* Release */ = { isa = XCBuildConfiguration; baseConfigurationReference = A2000010; buildSettings = { }; name = Release; };
+		A6000020 /* Debug */ = { isa = XCBuildConfiguration; baseConfigurationReference = A2000012; buildSettings = { }; name = Debug; };
+		A6000021 /* Release */ = { isa = XCBuildConfiguration; baseConfigurationReference = A2000013; buildSettings = { }; name = Release; };
+		A6000030 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = A2000010;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = com.example.AcmeTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Acme.app/Contents/MacOS/Acme";
+				SWIFT_DEFAULT_ACTOR_ISOLATION = nonisolated;
+			};
+			name = Debug;
+		};
+		A6000031 /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = A2000010;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = com.example.AcmeTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Acme.app/Contents/MacOS/Acme";
+				SWIFT_DEFAULT_ACTOR_ISOLATION = nonisolated;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		A6000000 = { isa = XCConfigurationList; buildConfigurations = (A6000010, A6000011); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		A6000001 = { isa = XCConfigurationList; buildConfigurations = (A6000020, A6000021); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		A6000002 = { isa = XCConfigurationList; buildConfigurations = (A6000030, A6000031); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		B1000001 /* XCLocalSwiftPackageReference "AcmeCore" */ = {isa = XCLocalSwiftPackageReference; relativePath = AcmeCore; };
+		B1000002 /* XCLocalSwiftPackageReference "AcmeUI" */ = {isa = XCLocalSwiftPackageReference; relativePath = AcmeUI; };
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		B2000001 /* AcmeCore */ = {isa = XCSwiftPackageProductDependency; package = B1000001 /* XCLocalSwiftPackageReference "AcmeCore" */; productName = AcmeCore; };
+		B2000002 /* AcmeUI */ = {isa = XCSwiftPackageProductDependency; package = B1000002 /* XCLocalSwiftPackageReference "AcmeUI" */; productName = AcmeUI; };
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = A0000001 /* Project object */;
+}
