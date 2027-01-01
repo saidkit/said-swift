@@ -8,7 +8,7 @@ SAID lane definition. Every path below is relative to this lane's root.
 - SAID.version:      said@1.0.1
 - SAID.starter:      said-swift@0.7.0
 - SAID.docs-root:    docs/
-- SAID.mounts:       [<Product>/]
+- SAID.mounts:       [<Product>/, <Product>Core/]
 - SAID.feature-spec: docs/features/<id>.md
 - SAID.task-log:     docs/features/<id>.tasks.md
 - SAID.working:      docs/working/<id>/
@@ -101,7 +101,7 @@ make doctor         # what can run, hooks installed, lint scope agreement
 make unit           # LOGIC tier (seconds) — the <Product>Core package's tests, no app host
 make unit-one T=<name>  # one test by name — re-run a red
 make pre-commit     # FAST tier (seconds) — format-check + lint
-make ci             # FULL tier (minutes) — + build + test   ← run at task close
+make ci             # FULL tier (minutes) — + unit + build + test   ← run at task close
 make validate       # RELEASE tier — R-GATE-SIGN + R-GATE-HARDENING (needs a built bundle)
 make tooling-check  # assert swift-format and SwiftLint agree — after any config change
 make install-hooks  # pre-commit hook → fast tier, pre-push hook → full tier

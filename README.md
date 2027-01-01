@@ -55,7 +55,7 @@ A **documentation-and-gates spine, not a code scaffold** — it ships no `.xcode
 make doctor         # what can run, hooks installed, lint scope agreement
 make pre-commit     # FAST tier (seconds) — format-check + lint         → pre-commit hook
 make unit           # LOGIC tier (seconds) — the <Product>Core package's tests, no app host
-make ci             # FULL tier (minutes) — + build + test              → pre-push hook, CI
+make ci             # FULL tier (minutes) — + unit + build + test       → pre-push hook, CI
 make validate       # RELEASE tier — signature, Gatekeeper, staple, entitlements + hardening
 make tooling-check  # assert swift-format and SwiftLint agree
 make install-hooks  # wire both git hooks

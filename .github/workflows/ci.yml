@@ -32,6 +32,6 @@ jobs:
       - name: Tooling fixed point
         run: make tooling-check
 
-      # The full tier — format-check, lint, build, test. Same target as the pre-push hook.
+      # The full tier — format-check, lint, unit, build, test. Same target as the pre-push hook.
       - name: Gates
         run: make ci

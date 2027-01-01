@@ -445,7 +445,7 @@ Before marking a task complete, pass the `applies-to: any` gates in [`qa/feature
 
 ```bash
 make pre-commit    # FAST (seconds) — format-check + lint; the git pre-commit hook
-make ci            # FULL (minutes) — + build + test; the git pre-push hook ← task close
+make ci            # FULL (minutes) — + unit + build + test; the git pre-push hook ← task close
 ```
 
 `make install-hooks` wires both hooks. Gates are tiered by cost because in Swift the build

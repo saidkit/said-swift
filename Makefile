@@ -7,7 +7,7 @@
 # TIERS (ADR-SWIFT-S11) — named for WHEN they run:
 #   make unit         seconds   logic package tests       → inner loop (no app host)
 #   make pre-commit   seconds   format-check + lint       → .git pre-commit hook
-#   make ci           minutes   + build + test            → .git pre-push hook, CI
+#   make ci           minutes   + unit, build, test       → .git pre-push hook, CI
 #   make validate     release   signature + hardening     → on the built bundle
 # `make install-hooks` wires the first two to git.
 
@@ -157,7 +157,7 @@ build: guard-workspace
 	xcodebuild -workspace "$(WORKSPACE)" -scheme "$(SCHEME)" \
 	           -configuration $(CONFIGURATION) -derivedDataPath "$(DERIVED_DATA)" build
 
-## test: APP tier (minutes) — every test target via xcodebuild, the app as test host — R-GATE-TEST
+## test: APP tier (minutes) — the Xcode test targets via xcodebuild, the app as test host — R-GATE-TEST
 test: guard-workspace
 	xcodebuild -workspace "$(WORKSPACE)" -scheme "$(SCHEME)" \
 	           -configuration $(CONFIGURATION) -derivedDataPath "$(DERIVED_DATA)" test
@@ -271,8 +271,8 @@ scan: scan-secrets scan-deadcode
 ## pre-commit: FAST tier (seconds) — format-check + lint. Wired to the git pre-commit hook.
 pre-commit: format-check lint
 
-## ci: FULL tier (minutes) — pre-commit + build + test. Wired to the git pre-push hook.
-ci: pre-commit build test
+## ci: FULL tier (minutes) — pre-commit + unit + build + test. Wired to the git pre-push hook.
+ci: pre-commit unit build test
 
 ## install-hooks: point git at scripts/hooks (pre-commit → fast, pre-push → full)
 install-hooks:
