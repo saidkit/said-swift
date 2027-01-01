@@ -31,7 +31,7 @@ Core/Accessibility/
 
 ```swift
 // Core/Accessibility/AccessibilityService.swift
-protocol AccessibilityService: Sendable {
+public nonisolated protocol AccessibilityService: Sendable {
     var isTrusted: Bool { get async }
     func requestTrust() async
     func focusedWindowFrame() async throws -> CGRect
@@ -61,7 +61,7 @@ The contract is expressed in the app's own vocabulary and its own types. It does
    Any permission-gated service exposes its authorization state and a request path. Features render a pre-flight explanation and a recovery route from that state — they never infer permission from a failure (see the UX gate in `docs/qa/feature-ux-checklist.md`).
 
 7. **Features receive the protocol; they never construct the implementation.**
-   `Live…` is instantiated once, at the composition root — ADR-SWIFT-S05.
+   `Live…` is instantiated once, at the composition root — ADR-SWIFT-S05. That is in the app target, so the contract and `Live…` are `public`, and `Live…` has a written `public init`.
 
 8. **A service is not a place for feature logic.**
    If it decides *what the app should do* rather than *how to talk to the outside*, it belongs in a feature's `Services/` (ADR-SWIFT-S03).

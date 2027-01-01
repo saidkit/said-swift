@@ -44,17 +44,20 @@ Full rationale: [ADR-SWIFT-S02](adr/ADR-SWIFT-S02-app-stack.md).
 <Product>Core/           # LOGIC PACKAGE: no AppKit/SwiftUI/Cocoa; models, parsing, rules (ADR-SWIFT-S01 rule 10)
 ├── Sources/<Product>Core/
 └── Tests/<Product>CoreTests/
-<Product>/
+<Product>UI/             # VIEW PACKAGE: features, views, framework seams (ADR-SWIFT-S01 rule 11)
+├── Sources/<Product>UI/
+│   ├── Features/<Name>/ # feature modules (ADR-SWIFT-S03)
+│   ├── Core/            # <Service>/ seams, Extensions/, Support/
+│   └── UI/              # shared cross-feature views + design tokens
+└── Tests/<Product>ViewTests/
+<Product>/               # the app target: a shell
 ├── App/                 # AppDelegate + AppEnvironment — the composition root
-├── Features/<Name>/     # feature modules (ADR-SWIFT-S03)
-├── Core/                # <Service>/ seams, Extensions/, Support/
-├── UI/                  # shared cross-feature views + design tokens
 ├── Resources/           # Assets.xcassets, xibs, .strings
 ├── Supporting/          # Info.plist, entitlements, bridging header
 └── Build Configs/       # *.xcconfig — ALL build settings
 ```
 
-Logic that needs no window goes to `<Product>Core/` first; the app target holds views, AppKit-bound view models, `Core/<Service>/` seams and the composition root. Canonical structure: [ADR-SWIFT-S01](adr/ADR-SWIFT-S01-repository-structure.md). Feature anatomy: [ADR-SWIFT-S03](adr/ADR-SWIFT-S03-feature-structure.md).
+Logic that needs no window goes to `<Product>Core/` first; views, AppKit-bound view models and `Core/<Service>/` seams go to `<Product>UI/`; the app target holds the composition root. In this guide a path that starts with `Features/`, `Core/` or `UI/` is inside `<Product>UI/Sources/<Product>UI/`. Canonical structure: [ADR-SWIFT-S01](adr/ADR-SWIFT-S01-repository-structure.md). Feature anatomy: [ADR-SWIFT-S03](adr/ADR-SWIFT-S03-feature-structure.md).
 
 ### Feature anatomy
 
@@ -176,7 +179,7 @@ See [ADR-SWIFT-S06](adr/ADR-SWIFT-S06-pure-service-modules.md). Short version:
 
 ```swift
 // Core/Accessibility/AccessibilityService.swift — the contract, in the app's own types
-protocol AccessibilityService: Sendable {
+public nonisolated protocol AccessibilityService: Sendable {
     var isTrusted: Bool { get async }
     func requestTrust() async
     func focusedWindowFrame() async throws -> CGRect
@@ -185,7 +188,7 @@ protocol AccessibilityService: Sendable {
 // Core/Accessibility/LiveAccessibilityService.swift — the ONLY file importing the framework
 import ApplicationServices
 
-actor LiveAccessibilityService: AccessibilityService { … }
+public actor LiveAccessibilityService: AccessibilityService { … }   // with a public init: the app target builds it
 
 // Core/Accessibility/StubAccessibilityService.swift — written with the contract, not later
 struct StubAccessibilityService: AccessibilityService {
@@ -211,30 +214,44 @@ struct StubAccessibilityService: AccessibilityService {
 
 ```swift
 // App/AppEnvironment.swift — the only place Live* services are constructed
+import <Product>UI   // contracts and Live* services are public, each Live* with a public init
+
 @MainActor
 struct AppEnvironment {
     let settings: any SettingsService
     let accessibility: any AccessibilityService
+    let runtime: any RuntimeService
 
     static func live() -> AppEnvironment {
         AppEnvironment(
             settings: LiveSettingsService(defaults: .standard),
-            accessibility: LiveAccessibilityService()
+            accessibility: LiveAccessibilityService(),
+            runtime: LiveRuntimeService()
         )
     }
 }
 
 // Features/Console/ConsoleFeature.swift — Deps declared next to the factory
 @MainActor
-struct ConsoleFeature {
-    struct Deps: Sendable {
-        var evaluate: @Sendable (String) async throws -> String   // owned by the runtime feature
-        var report: @Sendable (RuntimeError) -> Void              // seam's error type, not an app-wide one
+public struct ConsoleFeature {
+    public struct Deps: Sendable {
+        public var evaluate: @Sendable (String) async throws -> String   // owned by the runtime feature
+        public var report: @Sendable (RuntimeError) -> Void              // seam's error type, not an app-wide one
+
+        public init(   // the memberwise init is not public
+            evaluate: @escaping @Sendable (String) async throws -> String,
+            report: @escaping @Sendable (RuntimeError) -> Void
+        ) {
+            self.evaluate = evaluate
+            self.report = report
+        }
     }
-    static func make(accessibility: any AccessibilityService, deps: Deps) -> ConsoleCoordinator { … }
+    public static func make(accessibility: any AccessibilityService, deps: Deps) -> ConsoleCoordinator { … }
 }
 
 // App/AppDelegate.swift — composes, does not implement
+import <Product>UI
+
 func applicationDidFinishLaunching(_ note: Notification) {
     let env = AppEnvironment.live()
     console = ConsoleFeature.make(
@@ -259,7 +276,7 @@ func applicationDidFinishLaunching(_ note: Notification) {
 
 ```swift
 // Core/Settings/SettingsService.swift
-protocol SettingsService: Sendable {
+public nonisolated protocol SettingsService: Sendable {
     var configDirectory: URL { get }
     var showsDockIcon: Bool { get set }
 }
@@ -401,14 +418,21 @@ Applies equally to magic strings — defaults keys, notification names, URL sche
 
 ## Testing
 
-Swift Testing (`import Testing`) for new tests, mirroring the source tree. Test the layer that has no UI: feature `Services/`, `Core/` logic, and contract translation.
+Swift Testing (`import Testing`) for new tests, mirroring the source tree. Test first the layer that has no UI: feature `Services/`, `Core/` logic, and contract translation.
 
 ### Where a test goes (the tiers)
 - **Logic tier, `<Product>Core/Tests/`:** every behaviour that can be said without a window. `make unit` runs it in seconds without the app host; `make unit-one T=<name>` re-runs one test.
-- **App tier, `<Product>Tests/`:** what needs the app target (composition, AppKit-bound view models, service contracts wired to the app). `make test`, through `xcodebuild test`, starts the app as the test host.
-- **UI tier, `<Product>UITests/`:** a launched app, only for what a lower tier cannot say. Every launch sets `<PRODUCT>_DATA` to a fresh absolute temp folder (ADR-SWIFT-S08 rule 11).
+- **View tier, `<Product>UI/Tests/`:** what needs a view, a window or an AppKit-bound view model: layout, a click, a key, a picture. `make unit-ui` runs it in seconds without the app host, with nothing on screen; `make unit-ui-one T=<name>` re-runs one test.
+- **App tier, `<Product>Tests/`:** what only the assembled app can show (the entry point, the menu, the composition root, the bundle). `make test`, through `xcodebuild test`, starts the app as the test host.
+- **XCUITest tier, `<Product>UITests/`:** a launched app, only for what a lower tier cannot say. Every launch sets `<PRODUCT>_DATA` to a fresh absolute temp folder (ADR-SWIFT-S08 rule 11).
 
 A test goes in the lowest tier that can say it. A test at a higher tier than it needs is a defect in review.
+
+### A view test
+- **Nothing appears on screen.** `OffscreenWindow` (`<Product>ViewTests/Support/`) moves the content into a borderless window far outside every screen and orders that one in. It has to be ordered in: SwiftUI ignores a click in a window that never was. A test never orders the feature's own window: AppKit may move a titled window onto a screen. It never calls `makeKeyAndOrderFront` or `NSApp.activate`.
+- **Let the run loop turn once** before the first event and after each one: `OffscreenWindow` does it. SwiftUI applies a change on the next turn.
+- **A click and a key** go through the window: `click(at:)` and `press(_:keyCode:modifiers:)`. A key reaches the first responder of the window, or the button whose shortcut it is.
+- **Assert what the user gets,** not how the view is built: the value a click changed, a frame, a picture that differs. Do not walk SwiftUI's private subviews.
 
 ### Rules for writing a test
 - **It fails first, on its assertion.** Run a new test before the code that makes it pass and see it fail on the `#expect` line, not on a compile error or a crash. A test never seen red proves nothing. (Whether that red is a separate commit is the process's rule, `docs/process-<id>.md`.)
@@ -433,7 +457,7 @@ import Testing
 }
 ```
 
-- **No test needs `NSApplication`, a window, or a TCC prompt.** If one does, a dependency wasn't injected (ADR-SWIFT-S05) or a framework wasn't wrapped (ADR-SWIFT-S06).
+- **No logic test needs `NSApplication` or a window, and no test at any tier needs a TCC prompt.** If one does, a dependency wasn't injected (ADR-SWIFT-S05) or a framework wasn't wrapped (ADR-SWIFT-S06).
 - Prefer testing pure functions and contract translation over rendering.
 - Doubles come from `Core/<Service>/Stub…`, written alongside the contract.
 
@@ -445,7 +469,7 @@ Before marking a task complete, pass the `applies-to: any` gates in [`qa/feature
 
 ```bash
 make pre-commit    # FAST (seconds) — format-check + lint; the git pre-commit hook
-make ci            # FULL (minutes) — + unit + build + test; the git pre-push hook ← task close
+make ci            # FULL (minutes) — + unit + unit-ui + build + test; the git pre-push hook ← task close
 ```
 
 `make install-hooks` wires both hooks. Gates are tiered by cost because in Swift the build

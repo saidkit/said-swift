@@ -37,7 +37,8 @@ MACOSX_DEPLOYMENT_TARGET = 14.0
 // Write `Services/` types as explicitly `nonisolated` (ADR-SWIFT-S03 rule 3). That is
 // correct under BOTH isolation modes, so the code does not depend on this setting.
 //
-// Do NOT set this on a framework/library target — libraries should stay non-isolated.
+// The view package (<App>UI) is app code and sets the same posture in its Package.swift; keep the
+// two in step. Do NOT set it on the logic package or another library: those stay non-isolated.
 SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor
 SWIFT_APPROACHABLE_CONCURRENCY = YES
 

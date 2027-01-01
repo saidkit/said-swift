@@ -33,6 +33,8 @@ Unlike a server process, a macOS app has an obvious, single, well-defined compos
 
    ```swift
    // App/AppEnvironment.swift — the only place Live* services are constructed
+   import <Product>UI   // contracts and Live* services are public, each Live* with a public init
+
    @MainActor
    struct AppEnvironment {
        let settings: any SettingsService
@@ -60,6 +62,9 @@ Unlike a server process, a macOS app has an obvious, single, well-defined compos
 
    ```swift
    // App/AppDelegate.swift — composes, does not implement
+   import AppKit
+   import <Product>UI
+
    @MainActor
    final class AppDelegate: NSObject, NSApplicationDelegate {
        private var console: ConsoleCoordinator?
@@ -68,7 +73,9 @@ Unlike a server process, a macOS app has an obvious, single, well-defined compos
            let env = AppEnvironment.live()
            console = ConsoleFeature.make(
                runtime: env.runtime,
-               deps: .init(evaluate: { [runtime = env.runtime] in try await runtime.eval($0) })
+               deps: .init(
+                   evaluate: { [runtime = env.runtime] in try await runtime.eval($0) },
+                   report: { _ in })   // no-op, rule 5
            )
            console?.showWindow()
        }
@@ -79,13 +86,22 @@ Unlike a server process, a macOS app has an obvious, single, well-defined compos
    It is that feature's *consumption contract* — what it needs from elsewhere — so it lives next to the factory in `<Name>Feature.swift`, not in `Model/`. Closures rather than protocols keep the surface exactly as wide as the need: one function, one field.
 
    ```swift
+   // public: the app target calls it from outside the package (ADR-SWIFT-S01 rule 11)
    @MainActor
-   struct ConsoleFeature {
-       struct Deps: Sendable {
-           var evaluate: @Sendable (String) async throws -> String   // owned by the runtime feature
-           var report: @Sendable (RuntimeError) -> Void              // owned by diagnostics
+   public struct ConsoleFeature {
+       public struct Deps: Sendable {
+           public var evaluate: @Sendable (String) async throws -> String   // owned by the runtime feature
+           public var report: @Sendable (RuntimeError) -> Void              // owned by diagnostics
+
+           public init(   // the memberwise init is not public
+               evaluate: @escaping @Sendable (String) async throws -> String,
+               report: @escaping @Sendable (RuntimeError) -> Void
+           ) {
+               self.evaluate = evaluate
+               self.report = report
+           }
        }
-       static func make(runtime: any RuntimeService, deps: Deps) -> ConsoleCoordinator { … }
+       public static func make(runtime: any RuntimeService, deps: Deps) -> ConsoleCoordinator { … }
    }
    ```
 

@@ -11,7 +11,7 @@ Two kinds live here:
 
 | Load this | When you need to |
 |---|---|
-| ADR-SWIFT-S01-repository-structure.md | Understand where code goes (app target layout, xcconfig, dependency direction) |
+| ADR-SWIFT-S01-repository-structure.md | Understand where code goes (app target and `<Product>UI/` layout, xcconfig, dependency direction) |
 | ADR-SWIFT-S02-app-stack.md | Choose / understand the stack (Swift 6, AppKit shell + SwiftUI content, dependency policy) |
 | ADR-SWIFT-S03-feature-structure.md | Lay out a feature's internals (Views / State / Services, the `@MainActor` boundary) |
 | ADR-SWIFT-S04-versions-and-upgrades.md | Stamp or read the starter's release; walk its upgrade playbooks |
@@ -21,7 +21,7 @@ Two kinds live here:
 | ADR-SWIFT-S08-settings-and-data-storage.md | Decide where a piece of state lives on the user's disk |
 | ADR-SWIFT-S09-error-handling-and-logging.md | Handle a failure, log it, or decide whether the user sees it |
 | ADR-SWIFT-S10-build-signing-distribution.md | Build, sign, notarize, version, or ship |
-| ADR-SWIFT-S11-quality-gates.md | Add or move a quality gate, or reconcile the formatter with the linter |
+| ADR-SWIFT-S11-quality-gates.md | Add or move a quality gate or a test tier (`make unit`, `make unit-ui`), or reconcile the formatter with the linter |
 | ADR-SWIFT-S12-release-procedure.md | Release the repo: the tag shape, the landing branch, who pushes, when a release is done, the steps |
 
 ## Index
@@ -30,7 +30,7 @@ Two kinds live here:
 
 | ADR | Topic |
 |---|---|
-| ADR-SWIFT-S01-repository-structure.md | Repository structure (app target layout; settings in xcconfig; one-way dependency direction) |
+| ADR-SWIFT-S01-repository-structure.md | Repository structure (app target shell, `<Product>Core/` and `<Product>UI/` packages; settings in xcconfig; one-way dependency direction) |
 | ADR-SWIFT-S02-app-stack.md | App stack (Swift 6 strict concurrency; AppKit shell with SwiftUI content; near-zero dependencies) |
 | ADR-SWIFT-S03-feature-structure.md | Feature structure (feature anatomy along the `@MainActor` boundary) |
 | ADR-SWIFT-S04-versions-and-upgrades.md | Versions and upgrades (the stamp, the CHANGELOG, the `upgrade/` playbooks) |
@@ -40,7 +40,7 @@ Two kinds live here:
 | ADR-SWIFT-S08-settings-and-data-storage.md | Settings & data storage (three stores split by the text-editor test) |
 | ADR-SWIFT-S09-error-handling-and-logging.md | Error handling & logging (typed per-seam errors; expected vs unexpected; `os.Logger`) |
 | ADR-SWIFT-S10-build-signing-distribution.md | Build, signing & distribution (xcconfig layering; `make` facade; notarize -> staple; derived versioning) |
-| ADR-SWIFT-S11-quality-gates.md | Quality gates (tiering by feedback cost; both git hooks; one owner per concern, asserted) |
+| ADR-SWIFT-S11-quality-gates.md | Quality gates (tiering by feedback cost; the test tiers `make unit` and `make unit-ui`; both git hooks; one owner per concern, asserted) |
 | ADR-SWIFT-S12-release-procedure.md | The release procedure (the repo's own release, not the app's: tag, landing branch, who pushes, done) |
 
 ### The lane's own ADRs

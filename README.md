@@ -14,7 +14,7 @@ A **documentation-and-gates spine, not a code scaffold** — it ships no `.xcode
 
   | ADR | Decides |
   |---|---|
-  | S01 | Repository structure: `App/` composes, `Features/` implement, `Core/` wraps frameworks; **logic in the `<Product>Core` package, free of AppKit**; all build settings in xcconfig; **the process is a file `CLAUDE.md` imports** |
+  | S01 | Repository structure: `App/` composes, `Features/` implement, `Core/` wraps frameworks; **logic in the `<Product>Core` package, free of AppKit; features and views in the `<Product>UI` package**; all build settings in xcconfig; **the process is a file `CLAUDE.md` imports** |
   | S02 | Stack: Swift 6 strict concurrency; **AppKit shell hosting SwiftUI content**; four-point dependency bar |
   | S03 | Feature anatomy organized around the **`@MainActor` boundary** |
   | S04 | Versions and upgrades: the `SAID.starter` stamp, `CHANGELOG.md`, **upgrade playbooks in `upgrade/`** |
@@ -24,7 +24,7 @@ A **documentation-and-gates spine, not a code scaffold** — it ships no `.xcode
   | S08 | Three stores split by "does the user open it in a text editor?"; **automated runs never touch the user's store** |
   | S09 | Typed per-seam errors; **expected vs unexpected**; `os.Logger`; permission failures get a route; **a declared signal channel** |
   | S10 | xcconfig layering, `make` facade, notarize → **staple**, derived versioning, one-way doors |
-  | S11 | Quality gates **tiered by feedback cost**; the logic tier `make unit`; both git hooks wired; one owner per concern, asserted |
+  | S11 | Quality gates **tiered by feedback cost**; the logic tier `make unit` and the view tier `make unit-ui`; both git hooks wired; one owner per concern, asserted |
   | S12 | The release procedure of the repo itself (not the app): tag `<name>-v<semver>`, the default branch as the landing branch, who pushes, done only on the remote |
 
 - **`features/`, `qa/`, `ux/`** — feature-spec + append-only task-log stencils, `R-GATE-*` definitions, and a per-surface macOS UX checklist (window / settings / menubar / list / form / alert / permission)
@@ -55,7 +55,8 @@ A **documentation-and-gates spine, not a code scaffold** — it ships no `.xcode
 make doctor         # what can run, hooks installed, lint scope agreement
 make pre-commit     # FAST tier (seconds) — format-check + lint         → pre-commit hook
 make unit           # LOGIC tier (seconds) — the <Product>Core package's tests, no app host
-make ci             # FULL tier (minutes) — + unit + build + test       → pre-push hook, CI
+make unit-ui        # VIEW tier (seconds) — the <Product>UI package's tests, no app host, nothing on screen
+make ci             # FULL tier (minutes) — + unit + unit-ui + build + test → pre-push hook, CI
 make validate       # RELEASE tier — signature, Gatekeeper, staple, entitlements + hardening
 make tooling-check  # assert swift-format and SwiftLint agree
 make install-hooks  # wire both git hooks

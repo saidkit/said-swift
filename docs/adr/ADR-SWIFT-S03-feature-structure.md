@@ -65,7 +65,7 @@ Only `<Name>Feature.swift` and `Views/` are expected in every feature. `Coordina
    Another feature's `Model/` types are fair game (they are value types). Its `Views/`, `State/`, `Services/`, or coordinator are not. Cross-feature capability arrives through `Deps`.
 
 7. **One public surface per feature.**
-   Everything outside the feature folder talks to `<Name>Feature.swift`. In a single-module app the compiler will not enforce this; the file's existence is what makes a violation visible in review.
+   Everything outside the feature folder talks to `<Name>Feature.swift`. Between features in the view package the compiler will not enforce this; the file's existence is what makes a violation visible in review.
 
 ### The boundary in practice
 
@@ -83,13 +83,17 @@ nonisolated struct ConsoleFormatter: Sendable {
     func format(_ event: RuntimeEvent) -> ConsoleLine { /* … */ }
 }
 
-// Features/Console/ConsoleFeature.swift — the public surface
+// Features/Console/ConsoleFeature.swift — the public surface (so ConsoleCoordinator and RuntimeService are public too)
 @MainActor
-struct ConsoleFeature {
-    struct Deps: Sendable {                       // genuine cross-feature needs only
-        var evaluate: @Sendable (String) async throws -> String
+public struct ConsoleFeature {
+    public struct Deps: Sendable {                // genuine cross-feature needs only
+        public var evaluate: @Sendable (String) async throws -> String
+
+        public init(evaluate: @escaping @Sendable (String) async throws -> String) {
+            self.evaluate = evaluate
+        }
     }
-    static func make(runtime: any RuntimeService, deps: Deps) -> ConsoleCoordinator { /* … */ }
+    public static func make(runtime: any RuntimeService, deps: Deps) -> ConsoleCoordinator { /* … */ }
 }
 ```
 

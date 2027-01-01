@@ -1,14 +1,16 @@
 # SwiftLint — R-GATE-LINT (docs/qa/feature-qa-checklist.md)
 #
-# Lints the app target's Swift sources, its tests, and the logic package (<App>Core).
+# Lints the app target's Swift sources, its tests, the logic package (<App>Core) and the view package (<App>UI).
 
-# ⚠ Must match APP_SOURCES, TEST_SOURCES, CORE_SOURCES and CORE_TESTS in the Makefile.
+# ⚠ Must match APP_SOURCES, TEST_SOURCES, CORE_SOURCES, CORE_TESTS, UI_SOURCES and UI_TESTS in the Makefile.
 # A path that does not exist makes `swiftlint` lint zero files and pass vacuously — `make doctor` checks the agreement.
 included:
   - MyApp
   - MyAppTests
   - MyAppCore/Sources/MyAppCore
   - MyAppCore/Tests/MyAppCoreTests
+  - MyAppUI/Sources/MyAppUI
+  - MyAppUI/Tests/MyAppViewTests
 
 excluded:
   - .build

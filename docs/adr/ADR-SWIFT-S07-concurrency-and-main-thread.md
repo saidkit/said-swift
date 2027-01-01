@@ -68,7 +68,7 @@ Swift 6 changes the economics: with strict concurrency, most of this class of bu
 
 ## Default actor isolation (Swift 6.2+)
 
-An app target may set `SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor`, which makes every unannotated declaration main-actor-isolated. For an **app** this is the better default — most app code is main-actor anyway, so you annotate the handful of exceptions instead of annotating nearly every type. Do not set it on a framework or library target; libraries should stay non-isolated.
+An app target may set `SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor`, which makes every unannotated declaration main-actor-isolated. For an **app** this is the better default — most app code is main-actor anyway, so you annotate the handful of exceptions instead of annotating nearly every type. Do not set it on a framework or library target; libraries should stay non-isolated. The view package `<Product>UI/` is app code, not a library: its `Package.swift` sets the same posture (ADR-SWIFT-S01 rule 11).
 
 It inverts the *annotation direction*, not the architecture:
 

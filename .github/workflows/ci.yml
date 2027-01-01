@@ -13,7 +13,7 @@ concurrency:
 
 jobs:
   gates:
-    runs-on: macos-15
+    runs-on: macos-26
     steps:
       - uses: actions/checkout@v4
         with:
@@ -32,6 +32,6 @@ jobs:
       - name: Tooling fixed point
         run: make tooling-check
 
-      # The full tier — format-check, lint, unit, build, test. Same target as the pre-push hook.
+      # The full tier — format-check, lint, unit, unit-ui, build, test. Same target as the pre-push hook.
       - name: Gates
         run: make ci

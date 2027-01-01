@@ -34,7 +34,7 @@ ground truth in a place that will drift (ADR-SWIFT-S10).
 
 ```bash
 make pre-commit    # FAST  (seconds) — R-GATE-FORMAT → R-GATE-LINT
-make ci            # FULL  (minutes) — + R-GATE-TEST (logic tier) → R-GATE-BUILD → R-GATE-TEST (app tier)     ← run at every task close
+make ci            # FULL  (minutes) — + R-GATE-TEST (package tiers) → R-GATE-BUILD → R-GATE-TEST (app)     ← run at every task close
 make validate      # RELEASE         — R-GATE-SIGN → R-GATE-HARDENING
 ```
 
@@ -84,15 +84,15 @@ them (ADR-SWIFT-S11).
 
 ## R-GATE-TEST — Tests pass
 
-- **source:** runtime convention (`Makefile` `unit` → `swift test`; `test` → `xcodebuild test`)
+- **source:** runtime convention (`Makefile` `unit`, `unit-ui` → `swift test`; `test` → `xcodebuild test`)
 - **tier:** `ci`
 - **applies-to:** `any` (skip only when the project has no test target yet — say so explicitly in `### Fix`)
-- **summary:** the unit-test suite passes; the count moved in the expected direction.
+- **summary:** the tests of `<Product>Core/`, of `<Product>UI/` and of the app pass; the count moved in the expected direction.
 - **verify:**
   ```bash
-  make unit && make test
+  make unit && make unit-ui && make test
   ```
-  Exit 0. `make test` alone does not run the logic package's tests. Record the before → after count in the task's `### Fix` line.
+  Exit 0. `make test` alone does not run the packages' tests. Record the before → after count in the task's `### Fix` line.
 
 ## R-GATE-SIGN — Signature and Gatekeeper clean
 

@@ -4,7 +4,8 @@
 #   ./scripts/bootstrap.sh <AppName> [BundlePrefix]
 #   e.g. ./scripts/bootstrap.sh Acme com.example
 #
-# Copies stencils/ into place (the app, its tests, and the <AppName>Core logic package),
+# Copies stencils/ into place (the app, its tests, the <AppName>Core logic package and
+# the <AppName>UI view package),
 # renames MyApp -> <AppName> everywhere (MYAPP_ -> <APPNAME>_ for environment variables),
 # and points the Makefile seam and SwiftLint scope at the result. Afterwards `make ci`
 # should be green AND non-vacuous — a starter whose gates pass by inspecting nothing is worse than none
@@ -37,13 +38,17 @@ if [[ ! "$APP_NAME" =~ ^[A-Za-z][A-Za-z0-9]*$ ]]; then
     echo "error: <AppName> must be alphanumeric and start with a letter (it becomes a Swift module name)" >&2
     exit 1
 fi
+if [[ "$APP_NAME" == "MyApp" ]]; then
+    echo "error: <AppName> cannot be MyApp, the placeholder that gets renamed" >&2
+    exit 1
+fi
 
 APP_UPPER="$(echo "$APP_NAME" | tr '[:lower:]' '[:upper:]')"
 
 cd "$ROOT"
 
-if [[ -e "$APP_NAME" || -e "$APP_NAME.xcodeproj" || -e "${APP_NAME}Core" ]]; then
-    echo "error: $APP_NAME, $APP_NAME.xcodeproj or ${APP_NAME}Core already exists — refusing to overwrite." >&2
+if [[ -e "$APP_NAME" || -e "$APP_NAME.xcodeproj" || -e "${APP_NAME}Core" || -e "${APP_NAME}UI" ]]; then
+    echo "error: $APP_NAME, $APP_NAME.xcodeproj, ${APP_NAME}Core or ${APP_NAME}UI already exists — refusing to overwrite." >&2
     exit 1
 fi
 if [[ ! -d stencils ]]; then
@@ -58,16 +63,17 @@ cp -R "stencils/MyAppTests"       "${APP_NAME}Tests"
 cp -R "stencils/MyApp.xcodeproj"  "${APP_NAME}.xcodeproj"
 cp -R "stencils/MyApp.xcworkspace" "${APP_NAME}.xcworkspace"
 cp -R "stencils/MyAppCore"        "${APP_NAME}Core"
+cp -R "stencils/MyAppUI"          "${APP_NAME}UI"
 
 # Rename files whose names carry MyApp, deepest first so parents stay valid.
-find "$APP_NAME" "${APP_NAME}Tests" "${APP_NAME}.xcodeproj" "${APP_NAME}.xcworkspace" "${APP_NAME}Core" \
-     -depth -name '*MyApp*' | while read -r path; do
+find "$APP_NAME" "${APP_NAME}Tests" "${APP_NAME}.xcodeproj" "${APP_NAME}.xcworkspace" "${APP_NAME}Core" "${APP_NAME}UI" \
+     -mindepth 1 -depth -name '*MyApp*' | while read -r path; do
     mv "$path" "$(dirname "$path")/$(basename "$path" | sed "s/MyApp/${APP_NAME}/g")"
 done
 
 # Rewrite contents. MyApp -> AppName, MYAPP_ -> APPNAME_ (the MYAPP_DATA isolation
 # variable), and the placeholder bundle prefix.
-find "$APP_NAME" "${APP_NAME}Tests" "${APP_NAME}.xcodeproj" "${APP_NAME}.xcworkspace" "${APP_NAME}Core" \
+find "$APP_NAME" "${APP_NAME}Tests" "${APP_NAME}.xcodeproj" "${APP_NAME}.xcworkspace" "${APP_NAME}Core" "${APP_NAME}UI" \
      -type f -print0 | xargs -0 sed -i '' \
      -e "s/MyApp/${APP_NAME}/g" \
      -e "s/MYAPP_/${APP_UPPER}_/g" \
@@ -75,7 +81,7 @@ find "$APP_NAME" "${APP_NAME}Tests" "${APP_NAME}.xcodeproj" "${APP_NAME}.xcworks
 
 # Point the command facade and the linter at the new tree. These two must agree or the
 # linter inspects zero files and passes vacuously — `make doctor` checks it. CORE_NAME,
-# CORE_SOURCES and CORE_TESTS derive from APP_NAME, so the one seam line covers the package.
+# CORE_SOURCES and CORE_TESTS and the UI_ names derive from APP_NAME, so the one seam line covers both packages.
 sed -i '' -e "s/^APP_NAME      ?= MyApp$/APP_NAME      ?= ${APP_NAME}/" Makefile
 sed -i '' -e "/^  - MyApp/s/MyApp/${APP_NAME}/g" .swiftlint.yml
 
@@ -83,17 +89,19 @@ echo "==> installed:"
 echo "    ${APP_NAME}/                 app sources (App, Build Configs, Supporting)"
 echo "    ${APP_NAME}Tests/            test target (app-hosted, make test)"
 echo "    ${APP_NAME}Core/             logic package, no AppKit (make unit, seconds)"
+echo "    ${APP_NAME}UI/               view package: features and views (make unit-ui, seconds)"
 echo "    ${APP_NAME}.xcodeproj        synchronized root groups — adding a file needs no project edit"
 echo "    ${APP_NAME}.xcworkspace      open THIS, not the .xcodeproj"
 echo
 echo "==> next"
 echo "    make doctor        # every line should now be present / OK"
 echo "    make unit          # the logic tier: ${APP_NAME}Core tests, no app host"
+echo "    make unit-ui       # the view tier: ${APP_NAME}UI tests, no app host, nothing on screen"
 echo "    make ci            # green AND non-vacuous"
 echo "    make install-hooks # pre-commit -> fast tier, pre-push -> full tier"
 echo
 echo "    Then settle MACOSX_DEPLOYMENT_TARGET in ${APP_NAME}/Build Configs/Project-Base.xcconfig"
-echo "    (and the matching platforms: line in ${APP_NAME}Core/Package.swift)"
+echo "    (and the matching platforms: line in the Package.swift of ${APP_NAME}Core and ${APP_NAME}UI)"
 echo "    and set DEVELOPMENT_TEAM / SIGN_IDENTITY in the Makefile seam when you have a"
 echo "    Developer ID Application certificate (ADR-SWIFT-S10)."
 echo

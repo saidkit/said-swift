@@ -8,7 +8,7 @@ SAID lane definition. Every path below is relative to this lane's root.
 - SAID.version:      said@1.0.1
 - SAID.starter:      said-swift@0.7.0
 - SAID.docs-root:    docs/
-- SAID.mounts:       [<Product>/, <Product>Core/]
+- SAID.mounts:       [<Product>/, <Product>Core/, <Product>UI/]
 - SAID.feature-spec: docs/features/<id>.md
 - SAID.task-log:     docs/features/<id>.tasks.md
 - SAID.working:      docs/working/<id>/
@@ -22,7 +22,7 @@ SAID lane definition. Every path below is relative to this lane's root.
 ## Project Overview
 **Project**: <PROJECT> — <one line: what this app is>
 **Template**: said-swift — Swift 6 / AppKit macOS app starter (the `ADR-SWIFT-S0x` spine + `docs/` contract)
-**Architecture**: `AppDelegate` composes → `Features/<Name>/` implement → `Core/<Service>/` wraps system frameworks; AppKit shell hosting SwiftUI content; strict concurrency
+**Architecture**: `AppDelegate` composes → `Features/<Name>/` implement → `Core/<Service>/` wraps system frameworks; logic in the `<Product>Core` package, features and views in the `<Product>UI` package, the app target a shell; AppKit shell hosting SwiftUI content; strict concurrency
 
 ## Quick Start
 Start with **this file only**. Then load deeper context by task — see **Implementation References** (what to read before changing code) and **Context Loading** (what to load, when).
@@ -62,9 +62,9 @@ Start with **this file only**. Then load deeper context by task — see **Implem
 - Architecture → `docs/vision.md` + `docs/idea.md` + `docs/adr/README.md`
 
 **3. Load implementation files (only when editing):**
-- Feature work → `<Product>/Features/<Name>/`
+- Feature work → `<Product>UI/Sources/<Product>UI/Features/<Name>/`
 - Wiring → `<Product>/App/`
-- Framework seam → `<Product>/Core/<Service>/`
+- Framework seam → `<Product>UI/Sources/<Product>UI/Core/<Service>/`
 - Build config → `<Product>/Build Configs/*.xcconfig`
 
 ## File Structure
@@ -85,9 +85,10 @@ Start with **this file only**. Then load deeper context by task — see **Implem
 | Type | Location | Load When |
 |---|---|---|
 | Composition root | `<Product>/App/` | wiring a dependency, launch sequencing |
-| Feature modules | `<Product>/Features/<Name>/` | building a feature |
-| Framework seams | `<Product>/Core/<Service>/` | touching a system framework |
-| Shared UI | `<Product>/UI/` | extracting cross-feature views |
+| Logic | `<Product>Core/` | any behaviour that needs no window |
+| Feature modules | `<Product>UI/Sources/<Product>UI/Features/<Name>/` | building a feature |
+| Framework seams | `<Product>UI/Sources/<Product>UI/Core/<Service>/` | touching a system framework |
+| Shared UI | `<Product>UI/Sources/<Product>UI/UI/` | extracting cross-feature views |
 | Build settings | `<Product>/Build Configs/*.xcconfig` | any build/signing change |
 | Entitlements / Info.plist | `<Product>/Supporting/` | capabilities, URL schemes, permissions |
 | ADRs | `docs/adr/ADR-<LANE>-XXX-topic.md` | an architectural decision |
@@ -100,8 +101,10 @@ Run from the repo root through `make` (the command facade → `scripts/` + `xcod
 make doctor         # what can run, hooks installed, lint scope agreement
 make unit           # LOGIC tier (seconds) — the <Product>Core package's tests, no app host
 make unit-one T=<name>  # one test by name — re-run a red
+make unit-ui        # VIEW tier (seconds) — the <Product>UI package's tests, no app host, nothing on screen
+make unit-ui-one T=<name>  # one view test by name
 make pre-commit     # FAST tier (seconds) — format-check + lint
-make ci             # FULL tier (minutes) — + unit + build + test   ← run at task close
+make ci             # FULL tier (minutes) — + unit + unit-ui + build + test   ← run at task close
 make validate       # RELEASE tier — R-GATE-SIGN + R-GATE-HARDENING (needs a built bundle)
 make tooling-check  # assert swift-format and SwiftLint agree — after any config change
 make install-hooks  # pre-commit hook → fast tier, pre-push hook → full tier
@@ -122,7 +125,7 @@ Never inline a raw `xcodebuild` invocation into a doc, a task entry, or CI — a
 - **MVP First** — working version, then improve
 - **Compile-time safety** — let the type system and strict concurrency catch it
 - **Main thread is sacred** — anything that can block doesn't run on it
-- **Test Everything** — untested code is broken code; no test needs a window or a permission prompt
+- **Test Everything** — untested code is broken code; logic is tested without a window, views in `<Product>UI/` in a window off every screen (`make unit-ui`); no test needs a permission prompt
 
 ## Claude Code Reminders
 - **Before starting a unit of work (feature, task)**, re-read the process rules (`## Process rules` of the imported process).

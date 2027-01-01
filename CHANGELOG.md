@@ -2,6 +2,21 @@
 
 The releases of this Swift / AppKit macOS SAID starter, newest first. A cloned project records which release it is based on in its `## Lane` block (`SAID.starter:`); this file says what each release is. Versions follow [semver](https://semver.org/).
 
+## said-swift@0.8.0 - <date>
+
+Playbook: `upgrade/said-swift-0.8.0.md` (rollout `said-swift-0.8.0`). It needs said 1.6.0 or later, and Swift 6.2 (Xcode 26) or later. Features a project already has do not have to move.
+
+- `stencils/MyAppUI/` (new): the view package `<App>UI`, for features, views and framework seams, with one sample window and its tests, which click and press a key. The tests start no app and put nothing on screen. `scripts/bootstrap.sh` installs and renames it, `stencils/MyApp.xcodeproj` links it, and `stencils/MyApp/App/AppDelegate.swift` holds the sample window, made on first use. In the package, as in the app target, warnings are errors in Release.
+- `Makefile`: `unit-ui` and `unit-ui-one T=<name>`, the view tier. `unit-one` and `unit-ui-one` fail unless a test passed. `doctor`, `clean`, the format paths and the lint scope know the package. The header and the `scan-deadcode` help line say what `install-hooks` wires and that the dead-code scan covers the app target only.
+- `Makefile`, fixed: `make ci` runs the tests of both packages. Until now no gate ran the tests of `<App>Core`.
+- `CLAUDE.md`, fixed: `SAID.mounts:` names all three code folders. Until now a change in `<App>Core/` left a feature's gate record current.
+- `scripts/bootstrap.sh`, fixed: an app name that contains `MyApp` is no longer renamed twice, and `MyApp` itself is refused instead of stopping half done.
+- `.github/workflows/ci.yml`: the runner is `macos-26`. The default Xcode of `macos-15` cannot build the view package.
+- ADR-SWIFT-S01: the layout and rule 11, the view package. ADR-SWIFT-S11: rule 1b, the view tier. ADR-SWIFT-S07: the view package is app code, main-actor by default. ADR-SWIFT-S03, S05 and S06: the samples are `public` where the app target calls into the package. `docs/adr/README.md`: the rows of S01 and S11.
+- `docs/conventions.md`: the project structure, where a view test goes and how it is written; the service, settings and dependency-injection samples are `public` across the package. `docs/qa/feature-qa-checklist.md`: R-GATE-TEST runs all three commands. `docs/ux/feature-ux-rules.md`: the words on the full gate.
+- `CLAUDE.md`, `README.md`, `docs/vision.md`, `.swiftlint.yml`, `stencils/MyApp/Build Configs/Project-Base.xcconfig`: the new folder and commands.
+- `upgrade/said-swift-0.8.0.md` (new): the playbook for a lane on 0.7.0, checks C1 to C5.
+
 ## said-swift@0.7.0 - 2026-12-31
 
 Playbook: `upgrade/said-swift-0.7.0.md` (rollout `said-swift-0.7.0`). It needs said 1.6.0 or later. A lane whose own records carry the starter's name renames them; said 1.6.0 blocks it until then.

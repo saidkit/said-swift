@@ -21,9 +21,10 @@ behind a composition root and system frameworks behind service contracts.
 ## Layers
 
 - **`<Product>/App/`** — composition root: `AppDelegate` builds `AppEnvironment`, hands off
-- **`<Product>/Features/<Name>/`** — capability modules, split along the `@MainActor` boundary
-- **`<Product>/Core/<Service>/`** — one protocol + `Live`/`Stub` per system framework or external system
-- **`<Product>/UI/`** — shared cross-feature views and design tokens
+- **`<Product>Core/`** — logic with no window: models, parsing, rules; no AppKit
+- **`<Product>UI/…/Features/<Name>/`** — capability modules, split along the `@MainActor` boundary
+- **`<Product>UI/…/Core/<Service>/`** — one protocol + `Live`/`Stub` per system framework or external system
+- **`<Product>UI/…/UI/`** — shared cross-feature views and design tokens
 
 ## Core Principles
 
