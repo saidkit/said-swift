@@ -6,7 +6,7 @@ SAID lane definition. Every path below is relative to this lane's root.
 
 - SAID.lane:         said-swift
 - SAID.version:      said@1.0.1
-- SAID.starter:      said-swift@0.7.0
+- SAID.starter:      said-swift@0.8.0
 - SAID.docs-root:    docs/
 - SAID.mounts:       [<Product>/, <Product>Core/, <Product>UI/]
 - SAID.feature-spec: docs/features/<id>.md

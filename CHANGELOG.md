@@ -2,7 +2,7 @@
 
 The releases of this Swift / AppKit macOS SAID starter, newest first. A cloned project records which release it is based on in its `## Lane` block (`SAID.starter:`); this file says what each release is. Versions follow [semver](https://semver.org/).
 
-## said-swift@0.8.0 - <date>
+## said-swift@0.8.0 - 2027-01-01
 
 Playbook: `upgrade/said-swift-0.8.0.md` (rollout `said-swift-0.8.0`). It needs said 1.6.0 or later, and Swift 6.2 (Xcode 26) or later. Features a project already has do not have to move.
 
