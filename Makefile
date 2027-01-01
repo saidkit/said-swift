@@ -36,9 +36,9 @@ UI_ROOT       ?= $(APP_ROOT)/$(UI_NAME)
 UI_SOURCES    ?= $(UI_ROOT)/Sources/$(UI_NAME)
 UI_TESTS      ?= $(UI_ROOT)/Tests/$(APP_NAME)ViewTests
 # Any other Swift of the project: a second app target, an extension, one more package. Folders
-# or files, separated by spaces; of a package name Package.swift, Sources and Tests, never its
-# root (.build is in it). List the same folders in .swiftlint.yml `included:`; `make lint`
-# fails on a Swift file that is in neither.
+# or files, separated by spaces, a name with a space in double quotes: "Share Extension". Of a
+# package name Package.swift, Sources and Tests, never its root (.build is in it). List the same
+# folders in .swiftlint.yml `included:`; `make lint` fails on a Swift file left out of either.
 EXTRA_SOURCES ?=
 
 # Hardened-runtime exceptions this project has justified IN WRITING (ADR-SWIFT-S10).

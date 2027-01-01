@@ -60,7 +60,7 @@ A project that already has a check of its own for this keeps one of the two, not
 
 Run `make guard-scope`. `swift scope: OK` ends this step. Else decide for each folder it names:
 
-- **The project's own code:** add the folder to `included:` in `.swiftlint.yml` and to `EXTRA_SOURCES` in the `Makefile`. Of a package, name `Package.swift`, `Sources` and `Tests`, never its root, which holds `.build`. `Package.swift` goes into `EXTRA_SOURCES` only. Then run `make format` and `make lint`, and mend what they find.
+- **The project's own code:** add the folder to `included:` in `.swiftlint.yml` and to `EXTRA_SOURCES` in the `Makefile`. Of a package, name `Package.swift`, `Sources` and `Tests`, never its root, which holds `.build`. `Package.swift` goes into `EXTRA_SOURCES` only. A name with a space stands in double quotes there. Then run `make format` and `make lint`, and mend what they find.
 - **Code that is not the project's own** (vendored, generated): add it to `excluded:` in `.swiftlint.yml`. The owner sees this list.
 
 Check with C1.

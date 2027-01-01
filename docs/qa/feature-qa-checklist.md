@@ -67,8 +67,8 @@ them (ADR-SWIFT-S11).
   ```bash
   make lint
   ```
-  Exit 0. It first checks that every Swift file of the repository is linted and format-checked,
-  and names each one that is not. A new folder goes into `included:` in `.swiftlint.yml` and into
+  Exit 0. It first checks that every Swift file git lists under the project's folder (not an ignored
+  file, not a submodule) is linted and format-checked, and names each one that is not. A new folder goes into `included:` in `.swiftlint.yml` and into
   `EXTRA_SOURCES` in the `Makefile`; code that is not the project's own goes under `excluded:`.
 
 ## R-GATE-BUILD — Build succeeds
