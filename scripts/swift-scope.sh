@@ -19,6 +19,7 @@ entries() {
     tr -d '\r' <"$CONFIG" | awk -v key="$1:" '
         function out(s) {
             gsub(/^[[:space:]]+|[[:space:]]+$/, "", s); gsub(/^["\047]|["\047]$/, "", s)
+            if (s ~ /^\.\/?$/) s = "**" # the whole folder
             sub(/^\.\//, "", s); sub(/\/+$/, "", s)
             if (s != "") print s
         }
