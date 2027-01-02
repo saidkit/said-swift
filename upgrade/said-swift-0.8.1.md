@@ -6,7 +6,7 @@
 - to: said-swift@0.8.1
 - after: said-swift-0.8.0
 
-The linter and the formatter read only the folders they are given. Until 0.8.0, Swift in any other folder (a second target, an extension, one more package) was never checked, and both gates were green. From 0.8.1 `make lint` names every such file and fails; so do `make pre-commit` and `make ci`, which run it. The Release build of the app target was compiled file by file, while the two packages were whole modules; now all three are. One short pass, one commit. No app code changes unless Step 2 brings in files that were never linted.
+The linter and the formatter read only the folders they are given. Up to 0.8.0, Swift in any other folder (a second target, an extension, one more package) was never checked, and both gates were green. From 0.8.1 `make lint` names every such file and fails; so do `make pre-commit` and `make ci`, which run it. The Release build of the app target was compiled file by file, while the two packages were whole modules; now all three are. One short pass, one commit. No app code changes unless Step 2 brings in files that were never linted.
 
 ## Preconditions
 
