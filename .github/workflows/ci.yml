@@ -25,6 +25,16 @@ jobs:
       - name: Install pinned tooling
         run: brew bundle --no-upgrade
 
+      # The starter itself holds no app, only stencils/, so there is nothing to check until a
+      # sample is installed. In a project APP_NAME is its own, and this step does nothing.
+      - name: Install a sample app (the starter only)
+        run: |
+          if grep -q '^APP_NAME *?= MyApp$' Makefile; then
+            ./scripts/bootstrap.sh Sample
+          else
+            echo "a project: its own app is checked"
+          fi
+
       - name: Report gate availability
         run: make doctor
 
