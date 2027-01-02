@@ -2,6 +2,16 @@
 
 The releases of this Swift / AppKit macOS SAID starter, newest first. A cloned project records which release it is based on in its `## Lane` block (`SAID.starter:`); this file says what each release is. Versions follow [semver](https://semver.org/).
 
+## said-swift@0.8.1 - 2027-01-02
+
+Playbook: `upgrade/said-swift-0.8.1.md` (rollout `said-swift-0.8.1`). It needs said 1.6.0 or later. `make lint` may turn red after it: it then names Swift files that no gate has read until now.
+
+- `scripts/swift-scope.sh` (new) and `Makefile`, fixed: `make lint`, and with it `make pre-commit` and `make ci`, fails on a Swift file that is not linted or not format-checked. Until now a second target, an extension or one more package passed both gates unread. `EXTRA_SOURCES` in the project seam names such folders.
+- `.swiftlint.yml`: `stencils` is excluded, and a comment names `EXTRA_SOURCES`.
+- `stencils/MyApp/Build Configs/MyApp-Release.xcconfig`, fixed: Release compiles the app target as one module. Until now it was compiled file by file, while the two packages were whole modules.
+- `docs/qa/feature-qa-checklist.md`, `README.md`: what R-GATE-LINT checks, and where a new folder is named.
+- `upgrade/said-swift-0.8.1.md` (new): the playbook for a lane on 0.8.0, checks C1 and C2.
+
 ## said-swift@0.8.0 - 2027-01-01
 
 Playbook: `upgrade/said-swift-0.8.0.md` (rollout `said-swift-0.8.0`). It needs said 1.6.0 or later, and Swift 6.2 (Xcode 26) or later. Features a project already has do not have to move.
