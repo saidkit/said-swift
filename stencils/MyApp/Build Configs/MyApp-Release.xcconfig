@@ -1,6 +1,8 @@
 #include "MyApp-Base.xcconfig"
 
 SWIFT_OPTIMIZATION_LEVEL = -O
+// Xcode compiles file by file unless told otherwise; the two packages are whole modules already.
+SWIFT_COMPILATION_MODE = wholemodule
 SWIFT_TREAT_WARNINGS_AS_ERRORS = YES
 GCC_TREAT_WARNINGS_AS_ERRORS = YES
 // Release must NOT carry get-task-allow — R-GATE-HARDENING asserts its absence.

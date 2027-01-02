@@ -1,4 +1,4 @@
-# Upgrade playbook said-swift-0.8.1 -- a Swift file no gate reads turns the lint red
+# Upgrade playbook said-swift-0.8.1 -- a Swift file no gate reads turns the lint red, and Release builds the app as one module
 
 - rollout: said-swift-0.8.1
 - plugin: said >=1.6.0
@@ -6,7 +6,7 @@
 - to: said-swift@0.8.1
 - after: said-swift-0.8.0
 
-The linter and the formatter read only the folders they are given. Until 0.8.0, Swift in any other folder (a second target, an extension, one more package) was never checked, and both gates were green. From 0.8.1 `make lint` names every such file and fails; so do `make pre-commit` and `make ci`, which run it. One short pass, one commit. No app code changes unless Step 2 brings in files that were never linted.
+The linter and the formatter read only the folders they are given. Until 0.8.0, Swift in any other folder (a second target, an extension, one more package) was never checked, and both gates were green. From 0.8.1 `make lint` names every such file and fails; so do `make pre-commit` and `make ci`, which run it. The Release build of the app target was compiled file by file, while the two packages were whole modules; now all three are. One short pass, one commit. No app code changes unless Step 2 brings in files that were never linted.
 
 ## Preconditions
 
@@ -25,13 +25,14 @@ Run the blocks in one bash shell (in zsh, run `bash` first), from the lane's roo
 T="${T:-.}"      # the lane's root
 git -C "$R" rev-parse --verify -q said-swift-v0.8.0 >/dev/null || echo "R has no tag said-swift-v0.8.0"
 
-# take <file of the starter>... : apply what the starter changed in that file since 0.8.0.
+# take <n> <file of the starter>... : apply what the starter changed in that file since 0.8.0, with the
+# app's name in place of MyApp. n is 1 for a file at the starter's root, 2 for one under stencils/.
 take() {
-  local f top pre
+  local n="$1" f top pre; shift
   top="$(git -C "$T" rev-parse --show-toplevel)"; pre="$(git -C "$T" rev-parse --show-prefix)"
   for f in "$@"; do
     if git -C "$R" diff --no-ext-diff --no-color --src-prefix=a/ --dst-prefix=b/ said-swift-v0.8.0 -- "$f" \
-         | sed "s/MyApp/$A/g" | git -C "$top" apply -p1 ${pre:+--directory="$pre"} 2>/dev/null
+         | sed "s/MyApp/$A/g" | git -C "$top" apply -p"$n" ${pre:+--directory="$pre"} 2>/dev/null
     then echo "taken: $f"; else echo "by hand: $f"; fi
   done
 }
@@ -43,7 +44,8 @@ git switch -c chore/said-swift-0.8.1
 ## Step 1 -- The check
 
 ```bash
-take scripts/swift-scope.sh Makefile .swiftlint.yml docs/qa/feature-qa-checklist.md README.md
+take 1 scripts/swift-scope.sh Makefile .swiftlint.yml docs/qa/feature-qa-checklist.md README.md
+take 2 "stencils/MyApp/Build Configs/MyApp-Release.xcconfig"
 ```
 
 What the change holds, for a file taken by hand:
@@ -53,6 +55,7 @@ What the change holds, for a file taken by hand:
 - `.swiftlint.yml`: `stencils` under `excluded:`, and a comment.
 - `docs/qa/feature-qa-checklist.md`: what `R-GATE-LINT` now checks.
 - `README.md`: one sentence. A README of the project's own needs nothing.
+- `<App>-Release.xcconfig`: `SWIFT_COMPILATION_MODE = wholemodule`. A project that sets its build settings elsewhere sets it there, for Release only.
 
 A project that already has a check of its own for this keeps one of the two, not both.
 
@@ -67,7 +70,7 @@ Check with C1.
 
 ## Step 3 -- Stamp and commit
 
-1. Run `make pre-commit unit unit-ui`.
+1. Run `make pre-commit unit unit-ui`, then `make build CONFIGURATION=Release`. Warnings are errors in Release, and a whole-module build may show one that was not seen before: mend it.
 2. Set by hand: `SAID.starter: said-swift@0.8.1` in the `## Lane` block, proposed to the owner as a diff. The stamp makes every existing gate record read as out of date, once. Check with C2.
 3. Commit once, by the project's commit rule. Merge and push are the owner's word.
 
@@ -77,7 +80,7 @@ Check with C1.
 
 Read-only. Each block exits 0 only when its step is done.
 
-**C1 -- the check runs and is green.** Expect `scope: ok`.
+**C1 -- the check runs and is green, and Release builds one module.** Expect `scope: ok`.
 
 ```bash
 (
@@ -86,6 +89,7 @@ for t in lint pre-commit ci; do
   make -C "$T" -n "$t" 2>/dev/null | grep -q 'swift-scope\.sh ' || { echo "scope: make $t does not run scripts/swift-scope.sh"; exit 1; }
 done
 make -C "$T" guard-scope || { echo "scope: a Swift file is outside the gates"; exit 1; }
+git -C "$T" grep -qE '^[^/]*SWIFT_COMPILATION_MODE *= *wholemodule' -- '*.xcconfig' '*.pbxproj' || { echo "scope: Release does not build the app as one module"; exit 1; }
 echo "scope: ok"
 )
 ```
